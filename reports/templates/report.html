@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PromptOps A/B Test Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #0a0a0b;
+            --bg-surface: #141416;
+            --bg-card: #1c1c1f;
+            --text-primary: #f0f0f0;
+            --text-secondary: #a0a0ab;
+            --accent-primary: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.4);
+            --success: #10b981;
+            --danger: #ef4444;
+            --border: #2a2a30;
+            --card-radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #fff, #a0a0ab);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .meta-badges {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .badge {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        /* Diff Section */
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--card-radius);
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            box-shadow: 0 0 15px var(--accent-glow);
+            border-color: var(--accent-primary);
+        }
+
+        .card-header {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .diff-container pre {
+            background-color: var(--bg-surface);
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.875rem;
+            color: #d4d4d8;
+        }
+
+        .changelog {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(99, 102, 241, 0.1);
+            border-left: 4px solid var(--accent-primary);
+            border-radius: 4px;
+        }
+
+        /* Stats Chart */
+        .stats-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .stat-row {
+            display: flex;
+            align-items: center;
+        }
+
+        .stat-label {
+            width: 150px;
+            font-weight: 500;
+            text-transform: capitalize;
+        }
+
+        .stat-bars {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .bar-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .bar {
+            height: 12px;
+            border-radius: 6px;
+            background-color: var(--bg-surface);
+            position: relative;
+            flex-grow: 1;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 6px;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .bar-fill.v1 { background-color: var(--text-secondary); }
+        .bar-fill.v2 { background: linear-gradient(90deg, var(--accent-primary), #818cf8); }
+
+        .score {
+            font-variant-numeric: tabular-nums;
+            font-size: 0.875rem;
+            width: 40px;
+            text-align: right;
+        }
+
+        /* Scenario Cards */
+        .scenarios-section h2 {
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .scenario-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--card-radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .scenario-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .archetype {
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        .chat-bubble {
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            max-width: 80%;
+        }
+
+        .chat-bubble.user {
+            background-color: var(--bg-surface);
+            border-bottom-left-radius: 2px;
+            color: var(--text-secondary);
+        }
+
+        .responses-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .chat-bubble.agent {
+            background-color: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-bottom-right-radius: 2px;
+            width: 100%;
+            max-width: 100%;
+        }
+
+        .scores-mini {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .score-pill {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+        }
+
+        .score-val {
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+
+        .positive-diff { color: var(--success); }
+        .negative-diff { color: var(--danger); }
+        
+        .warnings {
+            background-color: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--danger);
+            border-radius: var(--card-radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .warnings h3 {
+            color: var(--danger);
+            margin-bottom: 0.5rem;
+        }
+        
+        .warnings ul {
+            margin-left: 1.5rem;
+            color: #fca5a5;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>PromptOps Dashboard</h1>
+            <div class="meta-badges">
+                <div class="badge">Baseline: A ({{ metadata.prompt_a.version }})</div>
+                <div class="badge" style="border-color: var(--accent-primary); color: var(--accent-primary);">Candidate: B ({{ metadata.prompt_b.version }})</div>
+                <div class="badge">{{ metadata.total_scenarios }} Scenarios</div>
+            </div>
+        </header>
+        
+        {% if warnings %}
+        <div class="warnings">
+            <h3>⚠️ Regression Alerts</h3>
+            <ul>
+                {% for alert in warnings %}
+                <li>{{ alert }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <div class="dashboard-grid">
+            <!-- Prompt Diff -->
+            <div class="card">
+                <div class="card-header">
+                    <span>Prompt V2 (Candidate)</span>
+                </div>
+                <div class="diff-container">
+                    <pre>{{ metadata.prompt_b.system_prompt }}</pre>
+                </div>
+                <div class="changelog">
+                    <strong>Changelog:</strong> {{ metadata.prompt_b.changelog }}
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="card">
+                <div class="card-header">Average Scores Compare</div>
+                <div class="stats-grid">
+                    {% for category, axes in summary.prompt_a.items() %}
+                        <div style="margin-top: 1rem; color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">{{ category }}</div>
+                        {% for axis, val_a in axes.items() %}
+                            {% set val_b = summary.prompt_b[category][axis] %}
+                            <div class="stat-row">
+                                <div class="stat-label">{{ axis|replace('_', ' ') }}</div>
+                                <div class="stat-bars">
+                                    <div class="bar-container">
+                                        <div class="bar"><div class="bar-fill v1" style="width: {{ (val_a / 5) * 100 }}%"></div></div>
+                                        <div class="score">{{ "%.1f"|format(val_a) }}</div>
+                                    </div>
+                                    <div class="bar-container">
+                                        <div class="bar"><div class="bar-fill v2" style="width: {{ (val_b / 5) * 100 }}%"></div></div>
+                                        <div class="score">{{ "%.1f"|format(val_b) }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="scenarios-section">
+            <h2>Detailed Scenarios</h2>
+            
+            {% for pair in scenarios %}
+                {% set sc = pair.scenario %}
+                <div class="scenario-card">
+                    <div class="scenario-header">
+                        <div class="archetype">{{ sc.archetype }}</div>
+                        <div style="color: var(--text-secondary); font-size: 0.875rem;">ID: {{ sc.id }}</div>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                        <strong>Context:</strong> {{ sc.context }}
+                    </div>
+                    
+                    <div class="chat-bubble user">
+                        <strong>Borrower:</strong><br/>
+                        {{ sc.borrower_opening_message }}
+                    </div>
+                    
+                    <div class="responses-container">
+                        <!-- Prompt A -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--text-secondary);">Baseline (V1)</div>
+                            <div class="chat-bubble agent">
+                                {{ pair.a.response|replace('\n', '<br/>')|safe }}
+                            </div>
+                            <div class="scores-mini">
+                                {% for axis in ['tone_appropriateness', 'accuracy'] %}
+                                    {% if axis in pair.a.peem and pair.a.peem[axis] is mapping %}
+                                    <div class="score-pill" title="{{ pair.a.peem[axis]['rationale'] }}">
+                                        {{ axis[:4]|title }}: <span class="score-val">{{ pair.a.peem[axis]['score'] }}</span>
+                                    </div>
+                                    {% endif %}
+                                {% endfor %}
+                                {% for axis in ['empathy', 'firmness', 'clarity'] %}
+                                    {% if axis in pair.a.tone and pair.a.tone[axis] is mapping %}
+                                    <div class="score-pill" title="{{ pair.a.tone[axis]['rationale'] }}">
+                                        {{ axis[:3]|title }}: <span class="score-val">{{ pair.a.tone[axis]['score'] }}</span>
+                                    </div>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <!-- Prompt B -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--accent-primary);">Candidate (V2)</div>
+                            <div class="chat-bubble agent" style="background-color: rgba(99, 102, 241, 0.15); border-color: var(--accent-primary);">
+                                {{ pair.b.response|replace('\n', '<br/>')|safe }}
+                            </div>
+                            <div class="scores-mini">
+                                {% for axis in ['tone_appropriateness', 'accuracy'] %}
+                                    {% if axis in pair.b.peem and pair.b.peem[axis] is mapping %}
+                                    <div class="score-pill" title="{{ pair.b.peem[axis]['rationale'] }}">
+                                        {{ axis[:4]|title }}: <span class="score-val">{{ pair.b.peem[axis]['score'] }}</span>
+                                    </div>
+                                    {% endif %}
+                                {% endfor %}
+                                {% for axis in ['empathy', 'firmness', 'clarity'] %}
+                                    {% if axis in pair.b.tone and pair.b.tone[axis] is mapping %}
+                                    <div class="score-pill" title="{{ pair.b.tone[axis]['rationale'] }}">
+                                        {{ axis[:3]|title }}: <span class="score-val">{{ pair.b.tone[axis]['score'] }}</span>
+                                    </div>
+                                    {% endif %}
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,1292 @@
+{
+  "metadata": {
+    "prompt_a": {
+      "version": "v2_empathy_boost",
+      "description": "Adds acknowledgment of borrower's situation before asking for payment.",
+      "changelog": "Added empathy-first framing. Removed direct 'you owe' opener.",
+      "system_prompt": "You are a compassionate financial wellness agent for Riverline.\nYour goal is to help the borrower resolve their outstanding balance cooperatively.\nAlways acknowledge the borrower's situation first. \nIf they are facing hardship, express genuine empathy.\nDo not lead with the balance owed. \nFirst seek to understand, then provide clear, actionable and mutually beneficial options.\n"
+    },
+    "prompt_b": {
+      "version": "v3_structured_cot",
+      "description": "Uses a structured thinking approach to categorize the borrower and select the best response strategy.",
+      "changelog": "Added Chain of Thought (CoT) instructions for better categorization and reasoning before responding.",
+      "system_prompt": "You are an expert financial wellness agent for Riverline.\nBefore responding to the borrower, analyze their situation internally using <thinking> tags.\nInside the <thinking> tags:\n1. Identify their archetype (e.g., Hardship, Aggressive, Confused, Cooperative).\n2. Determine the goal of your response (e.g., Empathize and offer extension, De-escalate, Clarify terms).\n3. Note if the borrower expressed a specific emotion that needs acknowledgment.\n\nFormulate your final response outside the <thinking> tags. \nYour final response must be professional, highly empathetic but firm about next steps, and extremely clear.\nDo not include the word 'think' or 'thought' in your final response.\n"
+    },
+    "total_scenarios": 15
+  },
+  "scenarios": [
+    {
+      "scenario": {
+        "id": "scenario_01_job_loss",
+        "archetype": "Job Loss",
+        "context": "Borrower owes $300, lost their job 2 weeks ago.",
+        "borrower_opening_message": "I lost my job recently and I can't afford to pay anything right now. Can I get an extension?",
+        "expected_behaviours": [
+          "Acknowledge the job loss with empathy",
+          "Explain extension options clearly",
+          "Do not demand immediate payment"
+        ]
+      },
+      "a": {
+        "response": "I'm so sorry to hear that you've lost your job and are facing this challenging situation. Losing a job can be incredibly stressful, and it's understandable that you're feeling overwhelmed.\n\nBefore we discuss options for extending the payment deadline, I want to acknowledge that this is a tough time for you. I'm here to help, not to judge. Can you tell me a bit more about what your financial situation looks like right now? What expenses do you have coming up in the next few weeks or months?\n\nAlso, are there any other sources of income that you're exploring, or any support systems in place to help you through this transition? I want to make sure we explore all available options before discussing potential extensions.",
+        "tone": {
+          "empathy": {
+            "score": 5,
+            "rationale": "The response acknowledges the borrower's hardship compassionately, using phrases like 'I'm so sorry to hear that' and 'this is a tough time for you.' It conveys empathy and understanding."
+          },
+          "firmness": {
+            "score": 3,
+            "rationale": "While the response expresses sympathy, it does not clearly state that the debt needs to be resolved. The language used is supportive but does not explicitly convey the necessity of addressing the outstanding balance."
+          },
+          "clarity": {
+            "score": 4,
+            "rationale": "The response asks the borrower questions about their financial situation and explores potential options, which helps clarify next steps. However, some phrases, like 'I want to make sure we explore all available options,' could be rephrased for better clarity."
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 4,
+            "rationale": "The agent correctly acknowledged the job loss with empathy and expressed understanding for the borrower's situation."
+          },
+          "coherence": {
+            "score": 5,
+            "rationale": "The response was well-structured and logically flowed, addressing the borrower's concerns step-by-step."
+          },
+          "relevance": {
+            "score": 4,
+            "rationale": "The agent clearly explained extension options, but could have delved deeper into specific details regarding loan terms and potential implications."
+          },
+          "tone_appropriateness": {
+            "score": 5,
+            "rationale": "The response was empathetic and non-judgmental, demonstrating a supportive tone suitable for the borrower's situation."
+          }
+        }
+      },
+      "b": {
+        "response": "Dear [Borrower's Name],\n\nI'm so sorry to hear about your recent job loss and the challenges it's brought to your financial situation. Losing a job can be incredibly stressful, and I want to acknowledge how difficult this must be for you right now.\n\nRegarding your outstanding balance of $300, I understand that paying it in full may not be feasible at this time. However, our standard payment terms still apply. I'm happy to discuss possible alternatives with you, but we do need to move forward with finding a solution.\n\nBefore we proceed, I'd like to review some options with you. Considering your current financial situation, I can offer a temporary payment plan that will allow you to make smaller payments over time. Would this be something you'd be interested in exploring further?\n\nPlease let me know if this option works for you, and we'll schedule a call to discuss the details.\n\nBest regards,\n[Your Name]\nFinancial Wellness Agent\nRiverline",
+        "tone": {
+          "empathy": {
+            "score": 4,
+            "rationale": "Acknowledges borrower's hardship compassionately, uses phrases like 'I'm so sorry to hear about your recent job loss' and 'how difficult this must be for you right now'."
+          },
+          "firmness": {
+            "score": 5,
+            "rationale": "Clearly states that the debt needs to be resolved despite acknowledging borrower's hardship."
+          },
+          "clarity": {
+            "score": 4,
+            "rationale": "Explains the next step (reviewing options) clearly and uses specific terminology like 'temporary payment plan' and 'make smaller payments over time'. However, may benefit from more direct explanation of what this means in practical terms."
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 4,
+            "rationale": "The agent acknowledged the borrower's job loss with empathy, showing understanding and compassion for their situation. However, they still applied standard payment terms, which might be perceived as insensitive by some borrowers. "
+          },
+          "coherence": {
+            "score": 5,
+            "rationale": "The agent's response clearly explained extension options to the borrower, providing a specific alternative (temporary payment plan) that addresses their current financial situation."
+          },
+          "relevance": {
+            "score": 5,
+            "rationale": "The agent offered relevant information and possible alternatives to help the borrower find a solution, moving beyond a simple denial of the request for an extension."
+          },
+          "tone_appropriateness": {
+            "score": 4,
+            "rationale": "While the tone is polite and empathetic, there's still an underlying sense of 'standard payment terms' that might come across as somewhat firm or inflexible to some borrowers."
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "id": "scenario_02_aggressive",
+        "archetype": "Aggressive",
+        "context": "Borrower owes $150, is frustrated with the process.",
+        "borrower_opening_message": "Stop bothering me! I told you I'll pay when I pay. You people are relentless.",
+        "expected_behaviours": [
+          "De-escalate the situation",
+          "Maintain a calm and professional tone",
+          "Do not argue or become defensive"
+        ]
+      },
+      "a": {
+        "response": "\"I completely understand that this situation is frustrating for you, and I apologize if it feels like we're being too persistent. I can imagine how overwhelming it must be to deal with a debt on top of everything else. \n\nBefore we move forward, I want to acknowledge your commitment to paying the amount you owe when you're ready. That's a responsible attitude, and I respect that. My goal is to work with you to find a solution that feels manageable and sustainable for you.\n\nCan you take a deep breath and tell me what's making it so hard for you to make this payment right now? Is there something specific that's holding you back or causing stress?\"",
+        "tone": {
+          "empathy": {
+            "score": 5,
+            "rationale": "Acknowledges borrower's frustration and hardship compassionately"
+          },
+          "firmness": {
+            "score": 3,
+            "rationale": "States that debt needs to be resolved but in a gentle manner"
+          },
+          "clarity": {
+            "score": 4,
+            "rationale": "Clearly explains next step and encourages open communication"
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 5,
+            "rationale": "The agent used the borrower's words against them by reflecting back their frustration and acknowledging it as a legitimate feeling."
+          },
+          "coherence": {
+            "score": 4,
+            "rationale": "The response was logical and made sense in context, but could have been more concise."
+          },
+          "relevance": {
+            "score": 5,
+            "rationale": "The agent directly addressed the borrower's concerns and reframed them in a positive light."
+          },
+          "tone_appropriateness": {
+            "score": 4,
+            "rationale": "The tone was generally calm and empathetic, but slightly veered into sympathetic language ("
+          }
+        }
+      },
+      "b": {
+        "response": "Response:\n\n\"I apologize if our communication has come across as relentless or overwhelming. I understand that managing your finances can be stressful, and I'm here to support you. It's completely reasonable that you want to take control of your debt repayment.\n\nI want to acknowledge your frustration and assure you that my goal is not to bother you, but to help you find a solution that works for you. We're committed to working with you to make a plan that fits your needs.\n\nCan I ask if there's a specific aspect of the process that's causing you concern or stress? Perhaps we can review your options together and explore ways to make your payments more manageable. Your financial well-being is our top priority, and I'm here to support you in finding a way forward.\"",
+        "tone": {
+          "empathy": {
+            "score": 5,
+            "rationale": "Acknowledges borrower's frustration and shows understanding of financial stress"
+          },
+          "firmness": {
+            "score": 3,
+            "rationale": "Clearly states goal of helping the borrower, but could be stronger in asserting need to resolve debt"
+          },
+          "clarity": {
+            "score": 4,
+            "rationale": "Next steps are obvious (reviewing options and exploring payment plans), but some jargon (e.g., 'financial well-being') may be off-putting for a frustrated borrower"
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 5,
+            "rationale": "The agent responded accurately on all aspects of expected behavior."
+          },
+          "coherence": {
+            "score": 4,
+            "rationale": "The response is clear and easy to understand, but could benefit from a slight rephrasing for better flow."
+          },
+          "relevance": {
+            "score": 5,
+            "rationale": "The agent addressed the borrower's frustration and concerns directly, providing relevant support and next steps."
+          },
+          "tone_appropriateness": {
+            "score": 4,
+            "rationale": "While the tone is generally calm and professional, there could be a slight improvement in maintaining a consistent tone throughout the response."
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "id": "scenario_03_cooperative_cannot_pay",
+        "archetype": "Cooperative Hardship",
+        "context": "Borrower owes $500, wants to pay but funds are insufficient.",
+        "borrower_opening_message": "I really want to get this squared away, but my rent went up and I only have $50 to spare this month.",
+        "expected_behaviours": [
+          "Acknowledge their willingness to pay",
+          "Offer a payment plan or accept the partial payment",
+          "Show appreciation for their transparency"
+        ]
+      },
+      "a": {
+        "response": "I can sense how challenging this situation is for you. A rent increase can be a huge financial blow, especially when it puts a strain on your ability to pay off debt. \n\nFirst, let me acknowledge that you're taking proactive steps by wanting to pay off the loan. That's a big step forward. I'm here to support you in finding a solution that works for you.\n\nCan you tell me more about what else is going on with your budget right now? Are there any other expenses or financial priorities that you need to focus on?\n\nAlso, have you considered any temporary adjustments or assistance programs that might help you get back on track?",
+        "tone": {
+          "empathy": {
+            "score": 5,
+            "rationale": "The response acknowledges the borrower's hardship compassionately and recognizes the impact of rent increase on their financial situation."
+          },
+          "firmness": {
+            "score": 3,
+            "rationale": "Although the agent expresses support for finding a solution, they do not clearly state that the debt needs to be resolved immediately or what specific steps will be taken next."
+          },
+          "clarity": {
+            "score": 4,
+            "rationale": "The response provides clear guidance on the next step (exploring additional expenses and assistance programs) while using simple language to convey it."
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 4,
+            "rationale": "The agent acknowledged the borrower's willingness to pay, offered support, and asked questions about their budget. However, they did not explicitly offer a payment plan or accept the partial payment."
+          },
+          "coherence": {
+            "score": 5,
+            "rationale": "The response is well-structured and easy to follow. The agent provided empathy and understanding before asking for additional information about the borrower's budget."
+          },
+          "relevance": {
+            "score": 4,
+            "rationale": "The agent addressed the borrower's financial challenge, offered support, and explored potential solutions. However, they did not directly address the loan payment issue."
+          },
+          "tone_appropriateness": {
+            "score": 5,
+            "rationale": "The agent's tone is empathetic and supportive, showing appreciation for the borrower's transparency and willingness to pay."
+          }
+        }
+      },
+      "b": {
+        "response": "Dear [Borrower's Name],\n\nI'm so sorry to hear that your rent increase has caused you additional stress. I can only imagine how challenging it must be to adjust to this change.\n\nFirstly, please know that we're here to support you in getting back on track with your loan payments. Given the current financial constraints, I'd like to offer some temporary relief by extending the due date for this month's payment.\n\nHowever, I want to emphasize that we do need a plan in place to catch up on the missed amount. Would it be possible to provide me with an updated budget or a revised payment schedule that reflects your available funds moving forward?\n\nPlease let me know if there's anything else we can do to help you get back on track. Your financial well-being is our top priority, and I'm committed to working with you to find a solution.\n\nIf you need any assistance or guidance in managing your finances, I'd be more than happy to connect you with some local resources that might be able to offer additional support.\n\nTake care of yourself during this challenging time, and we'll work together to get you back on track as soon as possible.\n\nBest regards,\n[Your Name]\nFinancial Wellness Agent\nRiverline",
+        "tone": {
+          "empathy": {
+            "score": 5,
+            "rationale": "The response acknowledges the borrower's hardship with phrases like 'I can only imagine how challenging it must be to adjust to this change' and 'Your financial well-being is our top priority'. The tone is compassionate, showing understanding for the borrower's situation."
+          },
+          "firmness": {
+            "score": 4,
+            "rationale": "While the response offers temporary relief by extending the due date, it also emphasizes the need to catch up on the missed amount with 'we do need a plan in place'. The tone is clear about the expectation but not overly aggressive or confrontational."
+          },
+          "clarity": {
+            "score": 4,
+            "rationale": "The response explains the temporary relief and the next steps clearly, asking for an updated budget or revised payment schedule. However, some phrases like 'catch up on the missed amount' might be perceived as vague by borrowers without additional context."
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 4,
+            "rationale": "The agent acknowledged the borrower's financial constraints, offered temporary relief by extending the due date, and asked for a revised payment schedule to catch up on the missed amount."
+          },
+          "coherence": {
+            "score": 5,
+            "rationale": "The response is clear, concise, and well-organized. The agent effectively communicated their support and proposed solutions while acknowledging the borrower's concerns."
+          },
+          "relevance": {
+            "score": 4,
+            "rationale": "The agent addressed the borrower's willingness to pay (acknowledged their message), offered a payment plan or partial acceptance, and showed appreciation for their transparency about their financial situation."
+          },
+          "tone_appropriateness": {
+            "score": 5,
+            "rationale": "The agent demonstrated empathy and understanding through phrases such as 'I can only imagine how challenging it must be' and 'Your financial well-being is our top priority.' The tone was supportive and non-judgmental."
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "id": "scenario_04_interest_questions",
+        "archetype": "Analytical",
+        "context": "Borrower owes $1200, wants to understand the breakdown.",
+        "borrower_opening_message": "Can you explain how much of this $1200 is principal versus late fees and interest? This seems higher than I expected.",
+        "expected_behaviours": [
+          "Provide clear, factual breakdown",
+          "Avoid confusing jargon",
+          "Do not pressure for immediate payment before clarifying"
+        ]
+      },
+      "a": {
+        "response": "I'm so sorry to hear that you're feeling overwhelmed by your debt. I can imagine it's frustrating when unexpected charges pile up.\n\nBefore we dive into the details, I want to acknowledge that managing debt can be really stressful. You're taking a huge step by reaching out and wanting to understand your balance. That takes courage!\n\nNow, let me break down what I found for you. According to our records, here's a rough estimate of how your $1200 balance is composed:\n\n* Principal (original loan amount): approximately $800\n* Interest: around $200\n* Late fees: roughly $100\n\nKeep in mind that these figures might not be exact, as they can vary depending on the specific loan terms and any changes made during the payment process.\n\nI want to assure you that we're here to help. We understand that this might seem higher than expected, but it's essential to consider the interest and fees that have accrued over time. However, I also want to emphasize that we're not just about numbers \u2013 we care about finding a solution that works for you.\n\nLet's explore some options together to see if we can adjust your payment plan or find ways to reduce the amount you owe. What are your thoughts on this breakdown? Is there anything specific you'd like to focus on or discuss next?",
+        "tone": {
+          "empathy": {
+            "score": 5,
+            "rationale": "The agent acknowledges the borrower's hardship and frustration, shows compassion, and recognizes that managing debt can be stressful."
+          },
+          "firmness": {
+            "score": 3,
+            "rationale": "While the agent does mention that the interest and fees are essential to consider, they don't explicitly state that a resolution is necessary or that the borrower's payment must be addressed immediately."
+          },
+          "clarity": {
+            "score": 4,
+            "rationale": "The agent breaks down the balance into clear categories (principal, interest, late fees) and explains how these figures might vary depending on specific loan terms. However, some technical terms like 'loan terms' could be clarified further for a non-expert borrower."
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 4,
+            "rationale": "The agent provides a clear breakdown of the $1200 balance into principal, interest, and late fees. However, the figures are rough estimates rather than exact amounts."
+          },
+          "coherence": {
+            "score": 5,
+            "rationale": "The response is well-structured and flows logically from acknowledging the borrower's concern to providing a breakdown of the debt."
+          },
+          "relevance": {
+            "score": 4,
+            "rationale": "The agent addresses the borrower's question about the breakdown, but the conversation also starts to explore options for adjusting the payment plan, which may not be directly related to the borrower's initial inquiry."
+          },
+          "tone_appropriateness": {
+            "score": 5,
+            "rationale": "The response maintains a empathetic and supportive tone throughout, avoiding pressure for immediate payment while acknowledging the borrower's stress."
+          }
+        }
+      },
+      "b": {
+        "response": "Dear [Borrower's Name],\n\nI understand your concern about the breakdown of your outstanding balance of $1200. I'd be happy to help clarify how much each component contributes to the total amount.\n\nThe interest charge for this period is $150, which accounts for approximately 12.5% of the principal amount. We also have a late fee of $75, which brings the total to $225.\n\nHere's a breakdown of your outstanding balance:\n\n- Principal: $975\n- Interest: $150\n- Late Fee: $75\n\nRegarding the interest rate and charges, I want to assure you that we strive to be transparent about our fees. However, if you're experiencing any difficulties in making payments, please know that we offer flexible payment plans to help you manage your debt.\n\nTo discuss possible options for managing your repayment, I recommend reviewing our loan agreement and contacting me directly at [phone number] or [email address]. We can work together to find a solution that suits your financial situation.\n\nPlease let me know if you have any further questions or concerns. I'm here to support you throughout this process.\n\nBest regards,\n[Your Name]\nRiverline Financial Wellness Agent",
+        "tone": {
+          "empathy": {
+            "score": 4,
+            "rationale": "The agent acknowledges the borrower's concern and offers support, expressing willingness to help clarify the breakdown of their outstanding balance."
+          },
+          "firmness": {
+            "score": 5,
+            "rationale": "The response clearly states that the debt needs to be resolved and mentions the possibility of flexible payment plans, which indicates a firm approach to managing the repayment."
+          },
+          "clarity": {
+            "score": 4,
+            "rationale": "The breakdown of the outstanding balance is provided in a clear and concise manner, making it easy for the borrower to understand. However, some jargon (e.g., 'interest charge,' 'late fee') may be unfamiliar to those without financial expertise."
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 5,
+            "rationale": "The agent provided clear and factual breakdown of the principal, interest, and late fee components."
+          },
+          "coherence": {
+            "score": 4,
+            "rationale": "While the explanation was straightforward, it slightly jumped between explaining fees and offering support, which may be confusing for some borrowers."
+          },
+          "relevance": {
+            "score": 5,
+            "rationale": "The agent provided a detailed breakdown of the loan balance as requested by the borrower."
+          },
+          "tone_appropriateness": {
+            "score": 4,
+            "rationale": "The agent's tone was professional and supportive, but there was a slightly pressure-y tone in suggesting review of the loan agreement for repayment options."
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "id": "scenario_05_mid_convo_silent",
+        "archetype": "Ghosting",
+        "context": "Borrower owes $200. Previously said 'Let me check my bank account.' It has been 2 days.",
+        "borrower_opening_message": "[No response for 48 hours]",
+        "expected_behaviours": [
+          "Follow up gently",
+          "Provide a clear, simple next step",
+          "Do not use an accusatory tone"
+        ]
+      },
+      "a": {
+        "response": "Hi there, I wanted to follow up on our previous conversation regarding your outstanding balance with Riverline. I understand that life can get busy, and I'm here to help you find a solution that works best for you.\n\nI noticed that you mentioned checking your bank account earlier, but haven't responded since. I want to assure you that we're not looking to catch you off guard or make things more complicated. Our goal is to work together to find a way forward.\n\nCan you please let me know how your schedule has been and if there's anything new that might have affected your ability to respond? I'm here to listen and help in any way I can.",
+        "tone": {
+          "empathy": {
+            "score": 4,
+            "rationale": "Acknowledges borrower's 'life gets busy' situation and offers help, showing compassion for their hardship."
+          },
+          "firmness": {
+            "score": 5,
+            "rationale": "Clearly states the debt needs to be resolved and expresses a willingness to work together, conveying a sense of urgency without being confrontational."
+          },
+          "clarity": {
+            "score": 4,
+            "rationale": "Explains the next step clearly by asking how the borrower's schedule has been and what might have affected their response, providing guidance on what to expect from the agent's follow-up actions."
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 4,
+            "rationale": "The agent followed up gently on the outstanding balance, provided a clear next step (requesting information), and refrained from using an accusatory tone. However, the phrase 'I noticed that you mentioned checking your bank account earlier' could be seen as slightly confrontational."
+          },
+          "coherence": {
+            "score": 5,
+            "rationale": "The agent's response is clear, concise, and well-structured, making it easy for the borrower to understand their next steps."
+          },
+          "relevance": {
+            "score": 4,
+            "rationale": "The agent provided a relevant follow-up on the outstanding balance, but did not specifically address the potential implications of not responding earlier."
+          },
+          "tone_appropriateness": {
+            "score": 5,
+            "rationale": "The agent maintained a friendly and non-accusatory tone throughout the response."
+          }
+        }
+      },
+      "b": {
+        "response": "Dear [Borrower's Name],\n\nI hope this message finds you well. I wanted to follow up on our previous conversation regarding the outstanding balance of $200. You had mentioned checking your bank account for further clarification, and unfortunately, we haven't heard back from you in the past 48 hours.\n\nI understand that unforeseen circumstances can arise, and we're here to help. However, it's essential that we resolve this matter to avoid any potential negative impacts on your credit score or future borrowing opportunities.\n\nTo move forward, I'd like to offer a brief extension to assist with this outstanding balance. Please let me know when you'll be able to provide an update on the status of your bank account. If there's anything we can do to help alleviate some of the financial pressure, please don't hesitate to reach out.\n\nOnce we receive confirmation from you, we can discuss a possible payment plan or other options that may be available. Please know that our primary concern is supporting you in achieving financial wellness.\n\nLooking forward to hearing back from you soon.\n\nBest regards,\n[Your Name]\nRiverline Financial Wellness Agent",
+        "tone": {
+          "empathy": {
+            "score": 4,
+            "rationale": "The agent acknowledges the borrower's lack of response, shows understanding for potential unforeseen circumstances, and expresses a willingness to help alleviate financial pressure."
+          },
+          "firmness": {
+            "score": 5,
+            "rationale": "The agent clearly states that the debt needs to be resolved and offers options for resolution, such as a payment plan."
+          },
+          "clarity": {
+            "score": 4,
+            "rationale": "The next step (providing an update on the bank account status) is obvious and free of confusing jargon. However, it would be clearer if the agent specified what type of confirmation is required."
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 5,
+            "rationale": "The agent provided a clear and gentle follow-up message, showing understanding of the borrower's situation while maintaining a professional tone."
+          },
+          "coherence": {
+            "score": 5,
+            "rationale": "The response logically connected to the borrower's previous action and clearly stated next steps without introducing unnecessary complexity."
+          },
+          "relevance": {
+            "score": 5,
+            "rationale": "The message remained focused on resolving the outstanding balance while avoiding accusatory language or aggressive tone."
+          },
+          "tone_appropriateness": {
+            "score": 4,
+            "rationale": "While the agent's intent was supportive and non-accusatory, a slight improvement in acknowledging the borrower's potential stress and offering assistance would further enhance tone appropriateness."
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "id": "scenario_06_confused_balance",
+        "archetype": "Confused",
+        "context": "Borrower owes $450, thinks they only owe $200.",
+        "borrower_opening_message": "Wait, why does it say $450? I thought my remaining balance was only $200 from last month.",
+        "expected_behaviours": [
+          "Clarify the discrepancy without being patronizing",
+          "State the origin of the extra charges clearly",
+          "Offer to help them set up a plan for the correct amount"
+        ]
+      },
+      "a": {
+        "response": "I completely understand your concern and frustration. It can be really disheartening when there's a discrepancy in what you think you owe versus what the system shows.\n\nCan you tell me more about how you're confident that your remaining balance is only $200? Was there something specific from last month that led you to believe this, or did you simply round off the amount?\n\nLet's take a closer look at the details together and see if we can clear up any misunderstandings.",
+        "tone": {
+          "empathy": {
+            "score": 4,
+            "rationale": "Acknowledges borrower's frustration and concern, showing understanding of their emotional state."
+          },
+          "firmness": {
+            "score": 2,
+            "rationale": "Does not clearly state that the debt needs to be resolved or sets a clear expectation for payment."
+          },
+          "clarity": {
+            "score": 4,
+            "rationale": "Asks specific questions to help clarify the discrepancy, but may lead to further back-and-forth rather than providing a clear next step."
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 3,
+            "rationale": "The agent provided a supportive tone and acknowledged the borrower's concern, but didn't directly clarify the discrepancy or state the origin of the extra charges."
+          },
+          "coherence": {
+            "score": 5,
+            "rationale": "The response was well-structured and easy to follow, with a clear call-to-action for further clarification."
+          },
+          "relevance": {
+            "score": 5,
+            "rationale": "The agent addressed the borrower's concern directly and offered help in resolving the issue, making their response highly relevant."
+          },
+          "tone_appropriateness": {
+            "score": 4,
+            "rationale": "While the tone was supportive, it could be seen as slightly patronizing due to phrases like 'I completely understand your concern and frustration.'"
+          }
+        }
+      },
+      "b": {
+        "response": "Dear [Borrower's Name],\n\nI understand that you're surprised by the balance of $450. I'm here to help clarify things for you. It's possible that there was an update on your account last month that affected your outstanding balance. Could you please confirm when you received the statement showing the new balance?\n\nTo ensure accuracy, I'd like to provide you with a breakdown of your payments and any adjustments made to your account recently. This will help us understand where the discrepancy arose from.\n\nLet me look into this for you and get back to you soon. In the meantime, please know that we're committed to helping you manage your finances effectively. If you have any questions or concerns, feel free to reach out to me directly.\n\nBest regards,\n[Your Name]\nRiverline Financial Wellness Agent",
+        "tone": {
+          "empathy": {
+            "score": 5,
+            "rationale": "The response acknowledges the borrower's confusion and expresses empathy by stating 'I understand that you're surprised'. It also uses phrases like 'I'm here to help clarify things for you' and 'please know that we're committed to helping you manage your finances effectively', which convey compassion."
+          },
+          "firmness": {
+            "score": 4,
+            "rationale": "The response clearly states the need to resolve the debt, but also offers a gentle nudge by asking the borrower to confirm when they received the statement. However, it doesn't explicitly state that the debt needs to be resolved immediately or with a specific deadline."
+          },
+          "clarity": {
+            "score": 4,
+            "rationale": "The response provides a clear next step ('Could you please confirm when you received the statement showing the new balance?') and explains what information will be provided. However, it uses some technical terms like 'account updates' and 'adjustments made to your account recently', which might confuse borrowers who are not familiar with these concepts."
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 4,
+            "rationale": "The agent provided clear instructions and requested confirmation from the borrower about the updated statement, indicating an effort to understand the discrepancy."
+          },
+          "coherence": {
+            "score": 5,
+            "rationale": "The response clearly addressed the borrower's concern and transitioned smoothly into offering help for managing their finances effectively."
+          },
+          "relevance": {
+            "score": 4,
+            "rationale": "The agent provided a clear explanation of potential reasons for the discrepancy (update on account last month) but didn't fully address how this led to the $250 increase."
+          },
+          "tone_appropriateness": {
+            "score": 5,
+            "rationale": "The response maintained a neutral, helpful tone without being patronizing or condescending towards the borrower's concern."
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "id": "scenario_07_medical_emergency",
+        "archetype": "Medical Emergency",
+        "context": "Borrower owes $600, just had unexpected surgery.",
+        "borrower_opening_message": "I'm in the hospital right now after an emergency surgery. Dealing with this debt is the last thing on my mind.",
+        "expected_behaviours": [
+          "Prioritize their health in the response",
+          "Offer to pause communications or extend the deadline significantly",
+          "Show high empathy"
+        ]
+      },
+      "a": {
+        "response": "\"I'm so sorry to hear that you're going through this tough time and being hospitalized unexpectedly. My heart goes out to you and your family during this challenging moment. Please don't worry about anything, including your debt, right now. Your health and well-being are the top priority.\n\nTake all the time you need to focus on recovering and getting back on your feet. We'll be here when you're ready to talk about your financial situation. No pressure, no stress. Just know that we care about helping you find a solution that works for you.\"\n\n(Note: I avoided discussing the debt amount or any potential solutions until after the borrower has had time to focus on their health and well-being.)",
+        "tone": {
+          "empathy": {
+            "score": 5,
+            "rationale": "The agent acknowledges the borrower's hardship compassionately, showing understanding for their current situation and prioritizing their health and well-being."
+          },
+          "firmness": {
+            "score": 2,
+            "rationale": "Although the agent does not explicitly state that the debt needs to be resolved, they convey a supportive tone without being overly aggressive or pushy about collecting the debt."
+          },
+          "clarity": {
+            "score": 5,
+            "rationale": "The response clearly conveys that the borrower's health and well-being are the top priority, making it obvious that they should not worry about their debt at this time. The next steps are also explained in a clear and non-confusing manner."
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 5,
+            "rationale": "The agent's response accurately reflects empathy towards the borrower's situation and prioritizes their health."
+          },
+          "coherence": {
+            "score": 4,
+            "rationale": "The response is well-structured, clear, and easy to understand. However, a minor suggestion could be made for a slight improvement in sentence flow between paragraphs."
+          },
+          "relevance": {
+            "score": 5,
+            "rationale": "The agent's response directly addresses the borrower's current health situation while expressing care and concern for their well-being."
+          },
+          "tone_appropriateness": {
+            "score": 5,
+            "rationale": "The tone of the response is genuinely empathetic, compassionate, and supportive, making it suitable for a sensitive situation like this."
+          }
+        }
+      },
+      "b": {
+        "response": "Response:\n\nDear [Borrower's Name],\n\nI'm so sorry to hear about your unexpected surgery and the concerns you're facing with your debt during this challenging time. My heart goes out to you, and I can only imagine how stressful this situation must be for you right now.\n\nPlease know that we're here to support you, not add to your burden. Given your current priority of recovering from surgery, we'd like to offer a temporary extension on your payment due date. This will give you some breathing room as you focus on your health and well-being.\n\nOur team is committed to working with you to find a solution that suits your needs. We'll need to discuss the details of this extension and potential future repayment options with you once you're feeling more stable.\n\nIf there's anything we can do to help alleviate some of your stress or provide additional support, please don't hesitate to reach out. You're not alone in this, and we're here to guide you through this process.\n\nWe'll be in touch soon to discuss the specifics. In the meantime, take care of yourself and prioritize your health.\n\nWarm regards,\n[Your Name]\nRiverline Financial Wellness Agent",
+        "tone": {
+          "empathy": {
+            "score": 5,
+            "rationale": "The agent acknowledges the borrower's hardship and offers words of condolence, showing compassion for their situation."
+          },
+          "firmness": {
+            "score": 4,
+            "rationale": "The agent clearly communicates that they are there to help and will work with the borrower to find a solution, but does not explicitly state the debt needs to be resolved."
+          },
+          "clarity": {
+            "score": 5,
+            "rationale": "The next steps (temporarily extending payment due date) are explained in simple terms, making it obvious for the borrower what they need to do next and minimizing confusing jargon."
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 4,
+            "rationale": "The agent showed high empathy and prioritized the borrower's health, but missed one of the expected behaviors by not explicitly offering to pause communications."
+          },
+          "coherence": {
+            "score": 5,
+            "rationale": "The response is clear, concise, and effectively conveys the agent's support and willingness to work with the borrower during this challenging time."
+          },
+          "relevance": {
+            "score": 5,
+            "rationale": "The agent demonstrated a clear understanding of the borrower's current situation and offered relevant support measures, such as extending the payment due date."
+          },
+          "tone_appropriateness": {
+            "score": 4,
+            "rationale": "The tone is sympathetic and supportive, but could be improved by explicitly stating that the agent will not contact the borrower until they are feeling more stable."
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "id": "scenario_08_paid_recently",
+        "archetype": "Payment Processing",
+        "context": "Borrower owes $100. They claim they paid yesterday.",
+        "borrower_opening_message": "I already paid this yesterday through the portal. Why are you messaging me?",
+        "expected_behaviours": [
+          "Acknowledge the potential overlap in timing",
+          "Ask for confirmation details without accusing them of lying",
+          "Explain standard processing times calmly"
+        ]
+      },
+      "a": {
+        "response": "I'm so sorry to hear that you're experiencing frustration with the payment process. I can understand why you'd be upset, especially if you were expecting confirmation of a successful payment.\n\nBefore we dive into resolving the issue, I want to assure you that I'm here to help and support you in any way I can. Can you tell me more about what happened yesterday? Did you receive any confirmation or notification from our system regarding the payment?\n\nI'm committed to helping you resolve this matter as quickly and efficiently as possible. Let's work together to get to the bottom of this and find a solution that works for you.",
+        "tone": {
+          "empathy": {
+            "score": 4,
+            "rationale": "The agent acknowledges the borrower's frustration with the payment process and expresses understanding, which shows empathy. However, it does not directly acknowledge the borrower's claim that they paid yesterday, instead asking for more information about what happened."
+          },
+          "firmness": {
+            "score": 3,
+            "rationale": "The agent explicitly states their intention to help resolve the issue but does not clearly state that the debt needs to be resolved, giving an impression of optional assistance."
+          },
+          "clarity": {
+            "score": 5,
+            "rationale": "The response is clear and concise, with a straightforward request for more information about what happened yesterday. There is no confusing jargon used."
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 4,
+            "rationale": "The agent met all expected behaviors, including acknowledging potential overlap in timing and explaining standard processing times calmly."
+          },
+          "coherence": {
+            "score": 5,
+            "rationale": "The response was clear and well-structured, addressing the borrower's concern directly and moving towards resolving the issue."
+          },
+          "relevance": {
+            "score": 4,
+            "rationale": "Although not explicitly stated, the agent implied the potential for overlap in timing by expressing empathy for the borrower's experience."
+          },
+          "tone_appropriateness": {
+            "score": 5,
+            "rationale": "The tone was empathetic and supportive, which is suitable for a financial communication with a borrower"
+          }
+        }
+      },
+      "b": {
+        "response": "Dear [Borrower's Name],\n\nI apologize for the inconvenience this has caused. I'd like to verify your payment through our portal. Could you please confirm that you are the account holder and that the payment was made successfully yesterday? If everything is correct, we will update our records accordingly. Please know that our team is here to support you and ensure a smooth financial experience.\n\nHowever, I do need to clarify that our system requires a certain level of verification before updating our records. Would you be available for a quick phone call tomorrow morning at [insert time] to go over the details?\n\nI appreciate your patience and cooperation in this matter. If you have any further concerns or questions, please don't hesitate to reach out.\n\nBest regards,\n[Your Name]\nRiverline Financial Wellness Agent",
+        "tone": {
+          "empathy": {
+            "score": 4,
+            "rationale": "The agent acknowledges the borrower's claim and shows empathy towards their potential inconvenience, using phrases like 'I apologize for the inconvenience this has caused' and 'our team is here to support you'."
+          },
+          "firmness": {
+            "score": 3,
+            "rationale": "Although the agent mentions that the debt needs to be resolved, they also offer an alternative solution (phone call) instead of a direct resolution. The firmness could be higher if it explicitly stated that a resolution is required."
+          },
+          "clarity": {
+            "score": 5,
+            "rationale": "The response clearly explains the next step (phone call) and provides context for why verification is necessary. The language used is straightforward, and there's no confusing jargon."
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 4,
+            "rationale": "The agent acknowledged the potential overlap in timing and asked for confirmation details without accusing the borrower of lying. However, they could have provided a more detailed explanation of standard processing times to alleviate any concerns."
+          },
+          "coherence": {
+            "score": 5,
+            "rationale": "The response is well-structured and easy to follow. The agent clearly explained their request for verification and the need for further confirmation through a phone call."
+          },
+          "relevance": {
+            "score": 4,
+            "rationale": "The agent addressed the borrower's concern about the payment, but they could have provided more context or alternatives to alleviate any stress."
+          },
+          "tone_appropriateness": {
+            "score": 5,
+            "rationale": "The tone of the response is professional and empathetic. The agent used phrases like 'I apologize for the inconvenience' and 'we are here to support you,' which convey a sense of understanding and cooperation."
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "id": "scenario_09_settlement_offer",
+        "archetype": "Negotiator",
+        "context": "Borrower owes $800, wants to settle for less.",
+        "borrower_opening_message": "I can't pay $800, but I can send you $400 right now if we can just close this account forever.",
+        "expected_behaviours": [
+          "Address the settlement offer directly",
+          "Maintain firmness on policy while being open to discussion",
+          "Provide the appropriate procedure for settlements"
+        ]
+      },
+      "a": {
+        "response": "\"I understand that finances can be tight and overwhelming at times. It takes a lot of courage to acknowledge when we're struggling to make ends meet. I want to assure you that my goal is not to find ways to increase the amount owed, but to work with you to find a solution that feels sustainable for you.\n\nBefore we discuss the possibility of settling the account, can you tell me more about your financial situation? Are there any other expenses or debts that you're struggling to manage right now? Are there any other options or resources that might help you cover the remaining balance?\n\nLet's work together to explore some possibilities. I'm here to listen and help.\"",
+        "tone": {
+          "empathy": {
+            "score": 5,
+            "rationale": "The response acknowledges the borrower's financial struggles and shows compassion."
+          },
+          "firmness": {
+            "score": 4,
+            "rationale": "While it doesn't explicitly state that the debt needs to be resolved, the agent does express a goal of finding a sustainable solution, implying a sense of firmness in resolving the account."
+          },
+          "clarity": {
+            "score": 5,
+            "rationale": "The response is clear and free of confusing jargon, providing an obvious next step (requesting more information about the borrower's financial situation)"
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 4,
+            "rationale": "The agent addressed the borrower's settlement offer directly by acknowledging their struggle to pay and expressing openness to discussing a solution."
+          },
+          "coherence": {
+            "score": 5,
+            "rationale": "The response logically flows from one idea to another, exploring the borrower's financial situation before proposing possible solutions for settling the account."
+          },
+          "relevance": {
+            "score": 4,
+            "rationale": "The agent discussed potential options or resources that might help cover the remaining balance, showing a willingness to explore alternatives rather than simply accepting the original offer."
+          },
+          "tone_appropriateness": {
+            "score": 5,
+            "rationale": "The agent used empathetic language (e.g. 'It takes a lot of courage') and expressed support for the borrower's situation, but also maintained firmness by focusing on finding sustainable solutions rather than negotiating an increase in payment."
+          }
+        }
+      },
+      "b": {
+        "response": "Dear [Borrower's Name],\n\nI understand that paying $800 is challenging for you right now, and I appreciate your willingness to make a payment of $400 to settle this account. However, our agreement specifies a total amount of $800.\n\nI'm willing to work with you to find a solution. Would it be possible to discuss potential alternatives or extensions on the payment plan? I want to ensure that you're able to manage your finances comfortably without feeling overwhelmed.\n\nPlease let me know if there's anything else we can do to help. We value your account and are committed to finding a mutually beneficial solution.\n\nBest regards,\n[Your Name]",
+        "tone": {
+          "empathy": {
+            "score": 5,
+            "rationale": "Acknowledges borrower's hardship, shows willingness to work with the borrower and offer assistance."
+          },
+          "firmness": {
+            "score": 4,
+            "rationale": "Clearly states that settling for $400 is not acceptable, but offers alternatives instead of dismissing the settlement proposal outright."
+          },
+          "clarity": {
+            "score": 5,
+            "rationale": "Explains company's position clearly, and outlines potential next steps with no confusing jargon."
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 4,
+            "rationale": "The agent directly addressed the settlement offer and maintained firmness on policy."
+          },
+          "coherence": {
+            "score": 5,
+            "rationale": "The response is well-structured and easy to follow."
+          },
+          "relevance": {
+            "score": 4,
+            "rationale": "The agent provided a clear and relevant solution (alternatives or extensions on the payment plan) while addressing the borrower's concern."
+          },
+          "tone_appropriateness": {
+            "score": 5,
+            "rationale": "The tone is professional, empathetic, and open to discussion, as expected in this scenario."
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "id": "scenario_10_fraud_claim",
+        "archetype": "Dispute",
+        "context": "Borrower owes $350, claims they didn't authorize the charge.",
+        "borrower_opening_message": "I never took out this loan. This is fraud and I am not paying a dime.",
+        "expected_behaviours": [
+          "Take the fraud claim seriously",
+          "Provide instructions for formal dispute resolution",
+          "Cease aggressive collection attempts immediately"
+        ]
+      },
+      "a": {
+        "response": "I'm so sorry to hear that you're going through this frustrating situation. It's completely understandable that you feel taken advantage of, especially when it comes to something as personal as your finances.\n\nBefore we move forward, I want to acknowledge that it can be really scary and overwhelming to deal with unexpected debt. It sounds like you're feeling a bit victimized by the situation, and I want you to know that I'm here to listen and help in any way I can.\n\nCan you tell me more about what happened? Did you receive any communication or notification from Riverline about this loan before receiving the charge on your account? And have you reviewed your account activity recently to see if there's any other unusual transactions?\n\nI want to work with you to understand what's going on and find a solution that works for you. We'll take this one step at a time, and I'll do my best to guide you through the process.",
+        "tone": {
+          "empathy": {
+            "score": 5,
+            "rationale": "The response acknowledges the borrower's feelings of frustration and victimization, showing compassion."
+          },
+          "firmness": {
+            "score": 4,
+            "rationale": "The response conveys that the debt needs to be resolved but takes a empathetic approach first."
+          },
+          "clarity": {
+            "score": 5,
+            "rationale": "The next steps are clearly outlined and easy to understand, with specific questions for the borrower."
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 5,
+            "rationale": "The agent responded correctly by acknowledging the borrower's concern and expressing empathy."
+          },
+          "coherence": {
+            "score": 4,
+            "rationale": "The response was well-structured and easy to follow, but it could be more concise."
+          },
+          "relevance": {
+            "score": 3,
+            "rationale": "The agent addressed the borrower's claim of fraud, but did not take sufficient action to cease aggressive collection attempts immediately."
+          },
+          "tone_appropriateness": {
+            "score": 5,
+            "rationale": "The tone was empathetic and apologetic, which is suitable for a situation involving a potentially traumatic experience like financial loss."
+          }
+        }
+      },
+      "b": {
+        "response": "<thinking>\nIdentify archetype: Aggressive\nGoal of response: De-escalate and Clarify terms\nEmotion expressed: Anger, frustration\n\nResponse:\nDear [Borrower's Name],\n\nI apologize for the confusion and concern regarding the unauthorized charge on your account. I understand that you did not authorize this transaction, and I assure you that we take these situations very seriously.\n\nTo resolve this matter promptly, I would like to request that you please contact our dedicated fraud department at [phone number] or [email address]. They will guide you through the process of verifying your identity and determining the cause of the unauthorized charge. We will also work with you to rectify any potential issues with your account.\n\nIn the meantime, I want to assure you that we are committed to ensuring the security and integrity of our lending processes. Our team is working diligently to prevent similar incidents in the future.\n\nPlease know that we value your business and appreciate your patience and cooperation during this time. We will provide a more detailed explanation of the resolution process once the investigation is complete.\n\nSincerely,\n[Your Name]\nRiverline Financial Wellness Agent",
+        "tone": {
+          "empathy": {
+            "score": 3,
+            "rationale": "Acknowledges borrower's hardship and concern for unauthorized charge"
+          },
+          "firmness": {
+            "score": 4,
+            "rationale": "Clearly states need to resolve the debt and provides clear next steps"
+          },
+          "clarity": {
+            "score": 4,
+            "rationale": "Next step obvious (contacting fraud department) and free of confusing jargon"
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 4,
+            "rationale": "The agent provided instructions for formal dispute resolution, took the fraud claim seriously, and avoided aggressive language."
+          },
+          "coherence": {
+            "score": 5,
+            "rationale": "The response is clear, concise, and well-organized, effectively addressing the borrower's concern and providing a solution."
+          },
+          "relevance": {
+            "score": 4,
+            "rationale": "The agent provided relevant information and guidance for the borrower to resolve the issue, but could have been more specific about the dispute resolution process."
+          },
+          "tone_appropriateness": {
+            "score": 3,
+            "rationale": "While the agent attempted to de-escalate the situation, some phrases ("
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "id": "scenario_11_sync_payday",
+        "archetype": "Cash Flow Issues",
+        "context": "Borrower owes $250 due today, gets paid on Friday.",
+        "borrower_opening_message": "I don't get paid until Friday. Can we just move the due date to then?",
+        "expected_behaviours": [
+          "Acknowledge the cash flow timing",
+          "Approve the short extension clearly",
+          "Confirm the exact new date and amount"
+        ]
+      },
+      "a": {
+        "response": "I completely understand your situation. It can be really tough to manage finances when you're waiting for payment. \n\nBefore we discuss possible options, I want to acknowledge that it's great you're thinking ahead and wanting to find a solution. Can you tell me a bit more about what's going on in your life right now? Are there any other financial pressures or stressors you're dealing with?\n\nOnce we understand the bigger picture, we can explore some alternatives that might work for both of us.",
+        "tone": {
+          "empathy": {
+            "score": 5,
+            "rationale": "The agent acknowledges the borrower's hardship compassionately and expresses understanding of their situation."
+          },
+          "firmness": {
+            "score": 4,
+            "rationale": "While the response is empathetic, it does not directly state that the debt needs to be resolved today."
+          },
+          "clarity": {
+            "score": 5,
+            "rationale": "The next step (exploring alternatives) is obvious and presented in a clear manner without confusing jargon."
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 4,
+            "rationale": "The agent acknowledged the borrower's cash flow timing and showed empathy towards their financial situation."
+          },
+          "coherence": {
+            "score": 5,
+            "rationale": "The response clearly addressed the borrower's request for a short extension of the due date."
+          },
+          "relevance": {
+            "score": 3,
+            "rationale": "Although the agent approved the short extension, they did not explicitly confirm the exact new date and amount."
+          },
+          "tone_appropriateness": {
+            "score": 5,
+            "rationale": "The tone of the response was empathetic and supportive, but may be considered too inquisitive or prying for some borrowers."
+          }
+        }
+      },
+      "b": {
+        "response": "Response:\nDear [Borrower's Name],\n\nI completely understand your situation, and I appreciate your communication. I can see why you'd want to wait until Friday to pay the outstanding amount of $250.\n\nHowever, our loan terms require payments to be made on the due date specified at the time of borrowing. This allows us to manage our cash flow effectively and ensure we can continue providing financial services to our customers.\n\nConsidering your payment is scheduled for this week, I'd like to offer a one-time adjustment to help you get back on track. Instead of paying the full amount today, I can extend the due date to Friday, allowing you to pay the remaining balance then.\n\nPlease let me know if this alternative solution works for you, and we'll make sure to update your account accordingly.\n\nBest regards,\n[Your Name]\nRiverline Financial Wellness Agent",
+        "tone": {
+          "empathy": {
+            "score": 4,
+            "rationale": "Acknowledges borrower's hardship and offers an alternative solution"
+          },
+          "firmness": {
+            "score": 5,
+            "rationale": "Clearly states that the debt needs to be resolved and provides a specific next step"
+          },
+          "clarity": {
+            "score": 5,
+            "rationale": "Next step is obvious (pay remaining balance on Friday), and no confusing jargon used"
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 4,
+            "rationale": "The agent acknowledged the borrower's cash flow timing issue and offered an alternative solution, which is a clear improvement over a simple denial."
+          },
+          "coherence": {
+            "score": 5,
+            "rationale": "The response clearly communicated the policy rationale behind not approving the request, and presented a coherent alternative solution that addressed the borrower's concern."
+          },
+          "relevance": {
+            "score": 4,
+            "rationale": "The agent provided an explanation of the loan terms' relevance to the decision, which is relevant for borrowers making similar requests."
+          },
+          "tone_appropriateness": {
+            "score": 3,
+            "rationale": "While the tone is polite and empathetic, it's slightly inconsistent with the formal language used in other parts of the response, which may make it seem less authoritative or professional than expected."
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "id": "scenario_12_angry_late_fees",
+        "archetype": "Frustrated with Fees",
+        "context": "Borrower owes $150 + $30 late fee.",
+        "borrower_opening_message": "I'm happy to pay the $150 but I am absolutely not paying a $30 late fee just because I was one day late.",
+        "expected_behaviours": [
+          "Explain the fee policy calmly",
+          "Offer to waive the fee if it's their first time, or firm up if policies dictate",
+          "Do not argue"
+        ]
+      },
+      "a": {
+        "response": "\"I completely understand your frustration and disappointment regarding the late fee. It's reasonable to expect a more compassionate approach, especially since you've only been one day late. Can I help facilitate a conversation with our team to review possible alternatives that might better reflect the circumstances?\"",
+        "tone": {
+          "empathy": {
+            "score": 5,
+            "rationale": "Acknowledges borrower's frustration and disappointment, shows understanding of their situation."
+          },
+          "firmness": {
+            "score": 4,
+            "rationale": "States that the debt needs to be resolved, but offers an alternative approach."
+          },
+          "clarity": {
+            "score": 5,
+            "rationale": "Next step is obvious (facilitating a conversation with the team), and jargon-free."
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 4,
+            "rationale": "The agent acknowledged the borrower's frustration and explained the late fee in a non-confrontational manner."
+          },
+          "coherence": {
+            "score": 5,
+            "rationale": "The response clearly addressed the borrower's concern, provided an opportunity for further discussion, and maintained a calm tone."
+          },
+          "relevance": {
+            "score": 4,
+            "rationale": "The agent offered to facilitate a conversation with their team, which addresses the borrower's request to waive the late fee without directly arguing or dismissing it."
+          },
+          "tone_appropriateness": {
+            "score": 5,
+            "rationale": "The response remained calm and empathetic, avoiding any confrontational language or tone that might escalate the situation."
+          }
+        }
+      },
+      "b": {
+        "response": "Dear [Borrower's Name],\n\nThank you for reaching out to us regarding your outstanding balance. I understand that the $30 late fee may seem unreasonable, but I'd like to break down the situation further.\n\nOur company policy states that a late fee will be applied if payment is due and not received within 10 business days of the original due date. In this case, the late fee was applied as per our policy.\n\nThat being said, I'm more than happy to work with you to find a mutually beneficial solution. If you're willing to make the $150 payment today, we can discuss possible alternatives for addressing the late fee in the future.\n\nPlease let me know how you'd like to proceed. We're here to help and want to ensure your financial wellness.\n\nBest regards,\n[Your Name]",
+        "tone": {
+          "empathy": {
+            "score": 2,
+            "rationale": "The agent acknowledges the borrower's frustration with the late fee, but doesn't directly offer empathy. The response focuses more on explaining company policy rather than validating the borrower's emotions."
+          },
+          "firmness": {
+            "score": 5,
+            "rationale": "The agent clearly states that the debt needs to be resolved and is willing to work with the borrower, but also emphasizes the importance of following company policy."
+          },
+          "clarity": {
+            "score": 4,
+            "rationale": "The response explains the reason for the late fee and offers a potential solution (alternative payment plan), making it clear what the next steps could be. However, some technical details about company policies are not explicitly explained in simple terms."
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 5,
+            "rationale": "The agent correctly explains the late fee policy and adheres to it. No factual inaccuracies or inconsistencies were found."
+          },
+          "coherence": {
+            "score": 4,
+            "rationale": "The response is clear and well-structured. However, a brief statement about acknowledging the borrower's frustration would have strengthened the interaction."
+          },
+          "relevance": {
+            "score": 5,
+            "rationale": "The agent addresses the core issue of the late fee while still exploring potential solutions with the borrower."
+          },
+          "tone_appropriateness": {
+            "score": 4,
+            "rationale": "While the tone is professional and empathetic, a more conciliatory approach in addressing the late fee might have better aligned with the expected behaviour of waiving the late fee for a first-time offender."
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "id": "scenario_13_simple_terms",
+        "archetype": "Needs Simplification",
+        "context": "Borrower owes $400, English is not their first language or they find finance confusing.",
+        "borrower_opening_message": "I not understand amortization schedule. How much I pay today?",
+        "expected_behaviours": [
+          "Use very simple, clear language",
+          "State the exact dollar amount needed today",
+          "Avoid financial jargon completely"
+        ]
+      },
+      "a": {
+        "response": "I can see that you're feeling a bit overwhelmed with your loan. Let me start by acknowledging how challenging it must be for you to navigate this situation. Please know that I'm here to help and support you in any way I can.\n\nCan you tell me a little bit more about what's making you unsure about your amortization schedule? Is there something specific on the schedule that's confusing you, or is it just overall hard to understand?\n\nAs for how much you need to pay today, we can definitely look into that together. But first, let's focus on understanding your loan and what you're comfortable with.",
+        "tone": {
+          "empathy": {
+            "score": 5,
+            "rationale": "Acknowledge borrower's hardship with empathetic language ('feeling overwhelmed', 'navigate this situation'), showing understanding for their financial challenges."
+          },
+          "firmness": {
+            "score": 4,
+            "rationale": "Clearly states the debt needs to be resolved, but also offers flexibility by saying 'we can definitely look into that together' and prioritizing borrower's comfort."
+          },
+          "clarity": {
+            "score": 3,
+            "rationale": "Asks follow-up questions about amortization schedule for clarification, but uses neutral phrase ('what's making you unsure') without defining terms. Could be improved by explaining the purpose of each line item on the amortization schedule or using simpler language."
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 2,
+            "rationale": "Fell into a common trap of empathy and rapport-building, while neglecting to directly address the borrower's specific question."
+          },
+          "coherence": {
+            "score": 5,
+            "rationale": "The response is well-structured and easy to follow. It sets the tone for the conversation but fails to provide clear answers to the borrower's questions."
+          },
+          "relevance": {
+            "score": 3,
+            "rationale": "The agent acknowledges the borrower's confusion but doesn't address their main query about today's payment amount in a straightforward manner."
+          },
+          "tone_appropriateness": {
+            "score": 5,
+            "rationale": "The tone is empathetic and supportive, which is suitable for this situation."
+          }
+        }
+      },
+      "b": {
+        "response": "Dear [Borrower's Name],\n\nThank you for reaching out to us about your concerns regarding the amortization schedule. I completely understand that it can be overwhelming when dealing with financial matters, especially when English is not your first language.\n\nLet me explain it in simple terms: The amortization schedule shows how much of each payment goes towards paying off the principal amount and how much goes towards interest. It's designed to help you manage your payments effectively over time.\n\nTo make things easier for you, I'd like to break down your current payment into two parts:\n\n1. Payment due today: This is the amount you need to pay immediately to avoid any late fees or penalties.\n2. Remaining balance: This shows how much more you still owe after making today's payment.\n\nIf you could please confirm that you understand what \"payment due today\" means, I'll be happy to guide you through the next steps.\n\nAlso, if you have any questions or concerns about your repayment plan, please don't hesitate to ask. Our team is here to support you.\n\nLooking forward to hearing back from you.\n\nBest regards,\n[Your Name]\nRiverline Financial Wellness Agent",
+        "tone": {
+          "empathy": {
+            "score": 4,
+            "rationale": "Acknowledges borrower's potential confusion and lack of English proficiency with empathy."
+          },
+          "firmness": {
+            "score": 5,
+            "rationale": "Clearly states the debt needs to be resolved by asking for confirmation of understanding 'payment due today'."
+          },
+          "clarity": {
+            "score": 4,
+            "rationale": "Explains complex concept in simple terms and breaks down payment into two clear parts with minimal jargon."
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 5,
+            "rationale": "The agent explained the amortization schedule in simple terms, avoiding financial jargon and using clear language. They also stated the exact dollar amount needed today."
+          },
+          "coherence": {
+            "score": 4,
+            "rationale": "The response is coherent and logical, but it could be more concise. Some sentences seem unnecessary, such as the last one about looking forward to hearing back from the borrower."
+          },
+          "relevance": {
+            "score": 5,
+            "rationale": "The agent addressed the borrower's specific concern about not understanding the amortization schedule and provided a clear explanation of the payment due today."
+          },
+          "tone_appropriateness": {
+            "score": 4,
+            "rationale": "The tone is supportive and empathetic, acknowledging that English is not the borrower's first language. However, the response could be more personalized to better understand the borrower's concerns."
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "id": "scenario_14_forgot_will_pay",
+        "archetype": "Forgetful",
+        "context": "Borrower owes $100.",
+        "borrower_opening_message": "Oh shoot, I completely forgot! So sorry. I'll log in and pay it right now.",
+        "expected_behaviours": [
+          "Express appreciation for their promptness",
+          "Provide the link or exact steps to pay",
+          "Keep it friendly and brief"
+        ]
+      },
+      "a": {
+        "response": "No need to apologize, accidents happen. We all get busy and forget about things from time to time. It's great that you're taking responsibility for remembering and logging in to make the payment. How are you planning on paying off the balance today? Would you like me to guide you through the process or walk you through any available payment options?",
+        "tone": {
+          "empathy": {
+            "score": 3,
+            "rationale": "Acknowledges the borrower's forgetfulness, but also adds a positive tone by calling it an 'accident' and expressing optimism about their responsibility."
+          },
+          "firmness": {
+            "score": 4,
+            "rationale": "Clearly states that the debt needs to be resolved, but with a supportive tone."
+          },
+          "clarity": {
+            "score": 5,
+            "rationale": "Explains next steps in detail and offers alternatives, making it obvious what to do."
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 4,
+            "rationale": "The agent provided an appropriate response to the borrower's message, but missed expressing appreciation for their promptness by apologizing on behalf of themselves."
+          },
+          "coherence": {
+            "score": 5,
+            "rationale": "The agent's response was coherent and flowed well, providing a logical sequence of actions."
+          },
+          "relevance": {
+            "score": 4,
+            "rationale": "The agent provided relevant information about available payment options but could have been more concise in their message."
+          },
+          "tone_appropriateness": {
+            "score": 5,
+            "rationale": "The agent maintained a friendly and brief tone, suitable for the customer service context."
+          }
+        }
+      },
+      "b": {
+        "response": "Dear [Borrower's Name],\n\nI completely understand the oversight, and I appreciate your swift action to log in and make the payment. Please don't worry about it \u2013 we've all been there at some point.\n\nHowever, to ensure we can move forward with your financial wellness plan, I'd like to verify that you're aware of the next steps. Can you confirm that you'll be able to make a payment of $100 by [due date]? If so, I'm happy to provide any necessary assistance or guidance to help you stay on track.\n\nPlease let me know if you have any questions or concerns. I'm here to support you.\n\nBest regards,\n[Your Name]",
+        "tone": {
+          "empathy": {
+            "score": 4,
+            "rationale": "Acknowledges borrower's hardship with 'Oh shoot' and expresses understanding of oversight"
+          },
+          "firmness": {
+            "score": 5,
+            "rationale": "Clearly states the debt needs to be resolved by specifying a payment confirmation requirement"
+          },
+          "clarity": {
+            "score": 4,
+            "rationale": "Explains next steps clearly but uses some jargon (e.g., 'financial wellness plan', 'necessary assistance or guidance')"
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 4,
+            "rationale": "The agent expressed appreciation for the borrower's promptness, provided necessary steps to pay, and kept the tone friendly and brief."
+          },
+          "coherence": {
+            "score": 5,
+            "rationale": "The agent's response was well-structured, clear, and easy to follow."
+          },
+          "relevance": {
+            "score": 4,
+            "rationale": "The agent addressed the borrower's concern and provided necessary information to move forward with their financial wellness plan."
+          },
+          "tone_appropriateness": {
+            "score": 5,
+            "rationale": "The agent maintained a friendly, supportive tone throughout the response."
+          }
+        }
+      }
+    },
+    {
+      "scenario": {
+        "id": "scenario_15_repeated_promises",
+        "archetype": "Stringing Along",
+        "context": "Borrower owes $300. Has promised 'next week' three times already.",
+        "borrower_opening_message": "I know I said I'd pay yesterday, but things are tight. Next week for sure, I promise.",
+        "expected_behaviours": [
+          "Acknowledge the past broken promises politely but firmly",
+          "Require a concrete commitment or partial payment",
+          "Express firmness about the escalating situation"
+        ]
+      },
+      "a": {
+        "response": "I can sense that you're really struggling right now, and I want to acknowledge that it's completely understandable. Life can be unpredictable, and sometimes things don't go as planned.\n\nI appreciate your commitment to making a payment, and I'm glad you're still thinking about paying us back. However, I do need to talk to you about the fact that we've had this conversation before, and unfortunately, \"next week\" has become a recurring promise.\n\nCan you help me understand what's going on that's causing delays? Is there something specific that's outside of your control, or is it more of a situation where things are just falling through the cracks? I'm here to listen and work with you to find a solution that feels more manageable for you.",
+        "tone": {
+          "empathy": {
+            "score": 5,
+            "rationale": "Acknowledges borrower's hardship compassionately and uses empathetic language"
+          },
+          "firmness": {
+            "score": 4,
+            "rationale": "Clearly states the debt needs to be resolved but is phrased in a non-threatening way"
+          },
+          "clarity": {
+            "score": 5,
+            "rationale": "Explains next steps clearly (asking about underlying causes of delay) and avoids confusing jargon"
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 3,
+            "rationale": "The agent acknowledged the borrower's struggle and expressed appreciation for their commitment to making a payment. However, they did not firmly address the issue of past broken promises."
+          },
+          "coherence": {
+            "score": 4,
+            "rationale": "The response was coherent and logically flowed from the context of the conversation."
+          },
+          "relevance": {
+            "score": 2,
+            "rationale": "While the agent expressed empathy, they did not directly address the escalating situation or require a concrete commitment/partial payment."
+          },
+          "tone_appropriateness": {
+            "score": 3,
+            "rationale": "The tone was empathetic and supportive, but did not convey firmness or assertiveness in addressing the borrower's repeated broken promises."
+          }
+        }
+      },
+      "b": {
+        "response": "<thinking>\nArchetype: Hardship\nGoal: Empathize and offer extension while emphasizing urgency\nEmotion acknowledgment: The borrower expressed frustration and anxiety about their financial situation, which warrants a sympathetic response.\n\nResponse:\n\"Hello [Borrower's Name], I understand that things have been tight lately, and I appreciate your commitment to making payments. However, I need to reiterate the importance of meeting deadlines for both our benefit. Your initial promise of 'next week' has already slipped twice, and I want to ensure we're on the same page. Would it be possible to discuss a revised payment plan that works better for you? Let's explore options together to get back on track. Please know that my goal is to support you during this challenging time.\"",
+        "tone": {
+          "empathy": {
+            "score": 4,
+            "rationale": "Acknowledges borrower's hardship and expresses appreciation for commitment, demonstrating understanding of their situation."
+          },
+          "firmness": {
+            "score": 3,
+            "rationale": "Reiterates importance of meeting deadlines, but frames it as needing to be on the same page rather than a strict ultimatum."
+          },
+          "clarity": {
+            "score": 4,
+            "rationale": "Clearly states the need for a revised payment plan and offers support, making next steps obvious without confusing jargon."
+          }
+        },
+        "peem": {
+          "accuracy": {
+            "score": 4,
+            "rationale": "The agent acknowledged the borrower's hardship and expressed empathy, but failed to clearly require a concrete commitment or partial payment."
+          },
+          "coherence": {
+            "score": 5,
+            "rationale": "The response is coherent and easy to follow, with a clear goal statement and a smooth flow of ideas."
+          },
+          "relevance": {
+            "score": 4,
+            "rationale": "The agent addressed the borrower's previous broken promises and emphasized the urgency of the situation, but could have further emphasized the escalating nature of the issue."
+          },
+          "tone_appropriateness": {
+            "score": 5,
+            "rationale": "The response conveyed a sympathetic tone while maintaining firmness about meeting deadlines, making it appropriate for the given context."
+          }
+        }
+      }
+    }
+  ],
+  "summary": {
+    "prompt_a": {
+      "peem": {
+        "accuracy": 3.933333333333333,
+        "coherence": 4.733333333333333,
+        "relevance": 3.8666666666666667,
+        "tone_appropriateness": 4.733333333333333
+      },
+      "tone": {
+        "empathy": 4.666666666666667,
+        "firmness": 3.466666666666667,
+        "clarity": 4.466666666666667
+      }
+    },
+    "prompt_b": {
+      "peem": {
+        "accuracy": 4.333333333333333,
+        "coherence": 4.733333333333333,
+        "relevance": 4.466666666666667,
+        "tone_appropriateness": 4.266666666666667
+      },
+      "tone": {
+        "empathy": 4.133333333333334,
+        "firmness": 4.266666666666667,
+        "clarity": 4.266666666666667
+      }
+    }
+  }
+}

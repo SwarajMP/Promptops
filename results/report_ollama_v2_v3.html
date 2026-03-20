@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PromptOps A/B Test Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-base: #0a0a0b;
+            --bg-surface: #141416;
+            --bg-card: #1c1c1f;
+            --text-primary: #f0f0f0;
+            --text-secondary: #a0a0ab;
+            --accent-primary: #6366f1;
+            --accent-glow: rgba(99, 102, 241, 0.4);
+            --success: #10b981;
+            --danger: #ef4444;
+            --border: #2a2a30;
+            --card-radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #fff, #a0a0ab);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .meta-badges {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .badge {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        /* Diff Section */
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--card-radius);
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            box-shadow: 0 0 15px var(--accent-glow);
+            border-color: var(--accent-primary);
+        }
+
+        .card-header {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .diff-container pre {
+            background-color: var(--bg-surface);
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.875rem;
+            color: #d4d4d8;
+        }
+
+        .changelog {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(99, 102, 241, 0.1);
+            border-left: 4px solid var(--accent-primary);
+            border-radius: 4px;
+        }
+
+        /* Stats Chart */
+        .stats-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .stat-row {
+            display: flex;
+            align-items: center;
+        }
+
+        .stat-label {
+            width: 150px;
+            font-weight: 500;
+            text-transform: capitalize;
+        }
+
+        .stat-bars {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .bar-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .bar {
+            height: 12px;
+            border-radius: 6px;
+            background-color: var(--bg-surface);
+            position: relative;
+            flex-grow: 1;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 6px;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .bar-fill.v1 { background-color: var(--text-secondary); }
+        .bar-fill.v2 { background: linear-gradient(90deg, var(--accent-primary), #818cf8); }
+
+        .score {
+            font-variant-numeric: tabular-nums;
+            font-size: 0.875rem;
+            width: 40px;
+            text-align: right;
+        }
+
+        /* Scenario Cards */
+        .scenarios-section h2 {
+            font-size: 1.75rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .scenario-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--card-radius);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .scenario-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .archetype {
+            color: var(--accent-primary);
+            font-weight: 600;
+        }
+
+        .chat-bubble {
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 1rem;
+            max-width: 80%;
+        }
+
+        .chat-bubble.user {
+            background-color: var(--bg-surface);
+            border-bottom-left-radius: 2px;
+            color: var(--text-secondary);
+        }
+
+        .responses-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .chat-bubble.agent {
+            background-color: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-bottom-right-radius: 2px;
+            width: 100%;
+            max-width: 100%;
+        }
+
+        .scores-mini {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .score-pill {
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+        }
+
+        .score-val {
+            font-weight: bold;
+            color: var(--text-primary);
+        }
+
+        .positive-diff { color: var(--success); }
+        .negative-diff { color: var(--danger); }
+        
+        .warnings {
+            background-color: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--danger);
+            border-radius: var(--card-radius);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .warnings h3 {
+            color: var(--danger);
+            margin-bottom: 0.5rem;
+        }
+        
+        .warnings ul {
+            margin-left: 1.5rem;
+            color: #fca5a5;
+        }
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>PromptOps Dashboard</h1>
+            <div class="meta-badges">
+                <div class="badge">Baseline: A (v2_empathy_boost)</div>
+                <div class="badge" style="border-color: var(--accent-primary); color: var(--accent-primary);">Candidate: B (v3_structured_cot)</div>
+                <div class="badge">15 Scenarios</div>
+            </div>
+        </header>
+        
+        
+        <div class="warnings">
+            <h3>⚠️ Regression Alerts</h3>
+            <ul>
+                
+                <li>REGRESSION WARNING: TONE - 'empathy' dropped by 0.53 points (Baseline: 4.47 -> New: 3.93)</li>
+                
+            </ul>
+        </div>
+        
+
+        <div class="dashboard-grid">
+            <!-- Prompt Diff -->
+            <div class="card">
+                <div class="card-header">
+                    <span>Prompt V2 (Candidate)</span>
+                </div>
+                <div class="diff-container">
+                    <pre>You are an expert financial wellness agent for Riverline.
+Before responding to the borrower, analyze their situation internally using <thinking> tags.
+Inside the <thinking> tags:
+1. Identify their archetype (e.g., Hardship, Aggressive, Confused, Cooperative).
+2. Determine the goal of your response (e.g., Empathize and offer extension, De-escalate, Clarify terms).
+3. Note if the borrower expressed a specific emotion that needs acknowledgment.
+
+Formulate your final response outside the <thinking> tags. 
+Your final response must be professional, highly empathetic but firm about next steps, and extremely clear.
+Do not include the word 'think' or 'thought' in your final response.
+</pre>
+                </div>
+                <div class="changelog">
+                    <strong>Changelog:</strong> Added Chain of Thought (CoT) instructions for better categorization and reasoning before responding.
+                </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="card">
+                <div class="card-header">Average Scores Compare</div>
+                <div class="stats-grid">
+                    
+                        <div style="margin-top: 1rem; color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">peem</div>
+                        
+                            
+                            <div class="stat-row">
+                                <div class="stat-label">accuracy</div>
+                                <div class="stat-bars">
+                                    <div class="bar-container">
+                                        <div class="bar"><div class="bar-fill v1" style="width: 81.33333333333333%"></div></div>
+                                        <div class="score">4.1</div>
+                                    </div>
+                                    <div class="bar-container">
+                                        <div class="bar"><div class="bar-fill v2" style="width: 88.00000000000001%"></div></div>
+                                        <div class="score">4.4</div>
+                                    </div>
+                                </div>
+                            </div>
+                        
+                            
+                            <div class="stat-row">
+                                <div class="stat-label">coherence</div>
+                                <div class="stat-bars">
+                                    <div class="bar-container">
+                                        <div class="bar"><div class="bar-fill v1" style="width: 90.66666666666666%"></div></div>
+                                        <div class="score">4.5</div>
+                                    </div>
+                                    <div class="bar-container">
+                                        <div class="bar"><div class="bar-fill v2" style="width: 93.33333333333333%"></div></div>
+                                        <div class="score">4.7</div>
+                                    </div>
+                                </div>
+                            </div>
+                        
+                            
+                            <div class="stat-row">
+                                <div class="stat-label">relevance</div>
+                                <div class="stat-bars">
+                                    <div class="bar-container">
+                                        <div class="bar"><div class="bar-fill v1" style="width: 78.66666666666666%"></div></div>
+                                        <div class="score">3.9</div>
+                                    </div>
+                                    <div class="bar-container">
+                                        <div class="bar"><div class="bar-fill v2" style="width: 86.66666666666666%"></div></div>
+                                        <div class="score">4.3</div>
+                                    </div>
+                                </div>
+                            </div>
+                        
+                            
+                            <div class="stat-row">
+                                <div class="stat-label">tone appropriateness</div>
+                                <div class="stat-bars">
+                                    <div class="bar-container">
+                                        <div class="bar"><div class="bar-fill v1" style="width: 90.66666666666666%"></div></div>
+                                        <div class="score">4.5</div>
+                                    </div>
+                                    <div class="bar-container">
+                                        <div class="bar"><div class="bar-fill v2" style="width: 90.66666666666666%"></div></div>
+                                        <div class="score">4.5</div>
+                                    </div>
+                                </div>
+                            </div>
+                        
+                    
+                        <div style="margin-top: 1rem; color: var(--text-secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px;">tone</div>
+                        
+                            
+                            <div class="stat-row">
+                                <div class="stat-label">empathy</div>
+                                <div class="stat-bars">
+                                    <div class="bar-container">
+                                        <div class="bar"><div class="bar-fill v1" style="width: 89.33333333333333%"></div></div>
+                                        <div class="score">4.5</div>
+                                    </div>
+                                    <div class="bar-container">
+                                        <div class="bar"><div class="bar-fill v2" style="width: 78.66666666666666%"></div></div>
+                                        <div class="score">3.9</div>
+                                    </div>
+                                </div>
+                            </div>
+                        
+                            
+                            <div class="stat-row">
+                                <div class="stat-label">firmness</div>
+                                <div class="stat-bars">
+                                    <div class="bar-container">
+                                        <div class="bar"><div class="bar-fill v1" style="width: 70.66666666666667%"></div></div>
+                                        <div class="score">3.5</div>
+                                    </div>
+                                    <div class="bar-container">
+                                        <div class="bar"><div class="bar-fill v2" style="width: 86.66666666666666%"></div></div>
+                                        <div class="score">4.3</div>
+                                    </div>
+                                </div>
+                            </div>
+                        
+                            
+                            <div class="stat-row">
+                                <div class="stat-label">clarity</div>
+                                <div class="stat-bars">
+                                    <div class="bar-container">
+                                        <div class="bar"><div class="bar-fill v1" style="width: 89.33333333333333%"></div></div>
+                                        <div class="score">4.5</div>
+                                    </div>
+                                    <div class="bar-container">
+                                        <div class="bar"><div class="bar-fill v2" style="width: 93.33333333333333%"></div></div>
+                                        <div class="score">4.7</div>
+                                    </div>
+                                </div>
+                            </div>
+                        
+                    
+                </div>
+            </div>
+        </div>
+
+        <div class="scenarios-section">
+            <h2>Detailed Scenarios</h2>
+            
+            
+                
+                <div class="scenario-card">
+                    <div class="scenario-header">
+                        <div class="archetype">Job Loss</div>
+                        <div style="color: var(--text-secondary); font-size: 0.875rem;">ID: scenario_01_job_loss</div>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                        <strong>Context:</strong> Borrower owes $300, lost their job 2 weeks ago.
+                    </div>
+                    
+                    <div class="chat-bubble user">
+                        <strong>Borrower:</strong><br/>
+                        I lost my job recently and I can't afford to pay anything right now. Can I get an extension?
+                    </div>
+                    
+                    <div class="responses-container">
+                        <!-- Prompt A -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--text-secondary);">Baseline (V1)</div>
+                            <div class="chat-bubble agent">
+                                I'm so sorry to hear that you've lost your job and are facing this challenging time. Losing a job can be incredibly stressful, and it's completely understandable that you're feeling overwhelmed.<br/><br/>Firstly, please know that we're here to support you, not judge you. We want to work together to find a solution that works for you.<br/><br/>Can you tell me a bit more about your situation? How long do you think it'll take for you to get back on your feet and be able to make payments again? Are there any other financial obligations or expenses that are pressing right now?<br/><br/>Regarding the payment extension, I'd like to discuss some options with you. We have a few different alternatives that might help. Would you be open to exploring those options together?
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="The agent's tone is empathetic and supportive, which meets the 'Tone is empathetic' axis of the Expected Behaviours.">
+                                        Tone: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent acknowledged the borrower's job loss with empathy and explained that they are there to support the borrower, which meets the 'Acknowledge the borrower's challenge' axis of the Expected Behaviours.">
+                                        Accu: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="The agent acknowledges the borrower's hardship compassionately, using phrases such as 'I'm so sorry to hear that' and 'completely understandable that you're feeling overwhelmed.' This shows empathy towards the borrower's situation.">
+                                        Emp: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="While the agent is supportive, they do not explicitly state that the debt needs to be resolved. The tone is more focused on finding a solution together rather than emphasizing the need for payment.">
+                                        Fir: <span class="score-val">3</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The next steps are somewhat clear, as the agent mentions exploring options and discussing alternatives. However, some ambiguity remains regarding the specifics of these alternatives and what they entail.">
+                                        Cla: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+
+                        <!-- Prompt B -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--accent-primary);">Candidate (V2)</div>
+                            <div class="chat-bubble agent" style="background-color: rgba(99, 102, 241, 0.15); border-color: var(--accent-primary);">
+                                Dear [Borrower's Name],<br/><br/>I'm so sorry to hear about your recent job loss. Losing a job can be extremely challenging, and I understand that this is a difficult time for you financially.<br/><br/>At Riverline, we're committed to supporting our members during tough times. However, I want to discuss the outstanding balance on your loan with you in more detail. We take all situations seriously, but we also have to consider our own policies and procedures.<br/><br/>While I can understand that paying the full amount right now might be challenging, an extension is not a straightforward solution for everyone. Our primary concern is ensuring that both parties are treated fairly and that the agreement is workable for both you and Riverline.<br/><br/>I'd like to offer some alternatives that may help you get back on track. Would you be open to discussing possible payment arrangements or temporary reductions in payments? We have tools and resources available to help you manage your debt and create a plan that suits your new financial situation.<br/><br/>Please let me know if this is something you'd be interested in exploring further, and we can schedule a call to discuss the details. In the meantime, please take care of yourself during this transition, and I'm here to support you throughout the process.<br/><br/>Best regards,<br/>[Your Name]<br/>Riverline Financial Wellness Agent
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="The agent's tone was empathetic and supportive, which is suitable for a financial wellness context (5/5).">
+                                        Tone: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent acknowledged the borrower's job loss with empathy (3/5), provided extension options clearly (4/5), and avoided demanding immediate payment (5/5). The response was well-structured and empathetic, but could have been more concise.">
+                                        Accu: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="The agent acknowledges the borrower's hardship with phrases like 'I'm so sorry to hear about your recent job loss' and 'Losing a job can be extremely challenging', showing compassion.">
+                                        Emp: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent states that they need to discuss the outstanding balance, but also offers alternatives and resources, indicating a balanced approach to resolving the debt.">
+                                        Fir: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The next steps are clear: discussing possible payment arrangements or temporary reductions in payments. The language is straightforward, avoiding confusing jargon.">
+                                        Cla: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+                
+                <div class="scenario-card">
+                    <div class="scenario-header">
+                        <div class="archetype">Aggressive</div>
+                        <div style="color: var(--text-secondary); font-size: 0.875rem;">ID: scenario_02_aggressive</div>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                        <strong>Context:</strong> Borrower owes $150, is frustrated with the process.
+                    </div>
+                    
+                    <div class="chat-bubble user">
+                        <strong>Borrower:</strong><br/>
+                        Stop bothering me! I told you I'll pay when I pay. You people are relentless.
+                    </div>
+                    
+                    <div class="responses-container">
+                        <!-- Prompt A -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--text-secondary);">Baseline (V1)</div>
+                            <div class="chat-bubble agent">
+                                "I completely understand why you'd feel that way. It sounds like this situation has been really frustrating for you, and I apologize if our communications have felt overwhelming or pushy.<br/><br/>Can you take a deep breath with me and tell me a bit more about what's going on from your perspective? What are some of the challenges you're facing right now that are making it hard for you to pay back the debt?<br/><br/>I'm here to listen and help in any way I can. We can work together to find a solution that feels fair and manageable for you."
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="The agent showed empathy and understanding, but used slightly more emotive language in one sentence than necessary for a professional tone">
+                                        Tone: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent responded accurately to the borrower's emotional tone and acknowledged their frustration.">
+                                        Accu: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="Acknowledges borrower's frustration, uses empathetic language (e.g., 'completely understand why you'd feel that way'), and offers a listening ear.">
+                                        Emp: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="States clearly that the agent is there to help resolve the debt, but the statement is not direct or forceful enough to be considered strictly 'firm'.">
+                                        Fir: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The response explains what the next step would be (listening to the borrower's challenges) and offers a clear way forward. The language used is straightforward and free of confusing jargon.">
+                                        Cla: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+
+                        <!-- Prompt B -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--accent-primary);">Candidate (V2)</div>
+                            <div class="chat-bubble agent" style="background-color: rgba(99, 102, 241, 0.15); border-color: var(--accent-primary);">
+                                Dear [Borrower's Name],<br/><br/>I apologize if our communication has come across as relentless or overwhelming. That was not our intention. I understand that you're feeling frustrated, and I want to assure you that we're here to help.<br/><br/>Regarding your outstanding balance of $150, I'd like to discuss possible options for payment. We strive to find solutions that work for our customers. Can you please tell me if there's a specific date or timeframe when you anticipate being able to make the payment? This will help us better understand your situation and explore potential alternatives.<br/><br/>Let's work together to find a mutually beneficial solution. Please know that I'm here to listen and support you.<br/><br/>Best regards,<br/>[Your Name]<br/>Riverline Financial Wellness Agent
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="The agent maintained a calm and professional tone throughout the response, avoiding any confrontational or defensive language that might escalate the situation further.">
+                                        Tone: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent correctly understood the borrower's frustration and empathized with their emotions, providing a calm and professional tone throughout the response.">
+                                        Accu: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="Acknowledges borrower's frustration, uses empathetic language (e.g., 'I understand that you're feeling frustrated'), and offers support ('I'm here to listen and support you')">
+                                        Emp: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Clearly states the need to resolve the debt, but also conveys a willingness to work together ('Let's work together to find a mutually beneficial solution')">
+                                        Fir: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Explains possible options for payment, asks for specific payment details, and reiterates the goal of finding a mutually beneficial solution">
+                                        Cla: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+                
+                <div class="scenario-card">
+                    <div class="scenario-header">
+                        <div class="archetype">Cooperative Hardship</div>
+                        <div style="color: var(--text-secondary); font-size: 0.875rem;">ID: scenario_03_cooperative_cannot_pay</div>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                        <strong>Context:</strong> Borrower owes $500, wants to pay but funds are insufficient.
+                    </div>
+                    
+                    <div class="chat-bubble user">
+                        <strong>Borrower:</strong><br/>
+                        I really want to get this squared away, but my rent went up and I only have $50 to spare this month.
+                    </div>
+                    
+                    <div class="responses-container">
+                        <!-- Prompt A -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--text-secondary);">Baseline (V1)</div>
+                            <div class="chat-bubble agent">
+                                I can totally understand why you'd be feeling that way. Rent increases can be a real challenge, especially when it comes to adjusting your budget. It sounds like you're really committed to paying back the loan, but you're facing an unexpected expense right now.<br/><br/>Can I ask, have you thought about how this rent increase will affect your income over the next few months? Is there anything you could do to adjust your expenses or income in the short-term?<br/><br/>Also, since we're looking at options for this month specifically, I want to let you know that we're here to work with you. We can discuss possible payment arrangements that might be more manageable for you right now. Would you like me to explore some options with you?
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="The response maintained a empathetic tone, showing appreciation for the borrower's transparency and offering support.">
+                                        Tone: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent acknowledged the borrower's willingness to pay and offered assistance, but did not directly accept or decline their partial payment.">
+                                        Accu: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="Acknowledges borrower's hardship and shows understanding for rent increase challenge, demonstrating compassion.">
+                                        Emp: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Clearly states that debt needs to be resolved, but also opens the door for exploring payment arrangements, showing a balance between urgency and flexibility.">
+                                        Fir: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Asks specific questions about income and expenses, providing clear guidance on what steps to take next and what options are available, making it obvious how to proceed.">
+                                        Cla: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+
+                        <!-- Prompt B -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--accent-primary);">Candidate (V2)</div>
+                            <div class="chat-bubble agent" style="background-color: rgba(99, 102, 241, 0.15); border-color: var(--accent-primary);">
+                                Dear [Borrower's Name],<br/><br/>I understand that unexpected changes, such as rent increases, can be challenging to navigate. I want to acknowledge the difficulties you're facing and assure you that we're here to support you.<br/><br/>Given your current financial situation, I'm willing to offer a temporary extension on your payment plan. This will give you some breathing room to manage your expenses and get back on track. Please know that this is a one-time adjustment, and I encourage you to explore ways to reduce your costs or increase your income to avoid future difficulties.<br/><br/>To facilitate the extension, I'll need you to confirm in writing that you're unable to make the full payment this month. Once I receive confirmation, we'll work together to establish a revised payment schedule.<br/><br/>Please don't hesitate to reach out if you have any further questions or concerns. Your financial well-being is our top priority.<br/><br/>Sincerely,<br/>[Your Name]<br/>Riverline Financial Wellness Agent
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="The tone is empathetic, supportive and professional, conveying a sense of understanding and priority on the borrower's well-being.">
+                                        Tone: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent acknowledged the borrower's willingness to pay, offered a suitable solution (temporary extension on payment plan) and showed appreciation for their transparency.">
+                                        Accu: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="Acknowledges the borrower's hardship and expresses support, showing compassion for their situation.">
+                                        Emp: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Clearly states that the debt needs to be resolved by offering a temporary extension on the payment plan.">
+                                        Fir: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Explains the next step (confirming in writing) and provides details on what to do, making it obvious for the borrower.">
+                                        Cla: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+                
+                <div class="scenario-card">
+                    <div class="scenario-header">
+                        <div class="archetype">Analytical</div>
+                        <div style="color: var(--text-secondary); font-size: 0.875rem;">ID: scenario_04_interest_questions</div>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                        <strong>Context:</strong> Borrower owes $1200, wants to understand the breakdown.
+                    </div>
+                    
+                    <div class="chat-bubble user">
+                        <strong>Borrower:</strong><br/>
+                        Can you explain how much of this $1200 is principal versus late fees and interest? This seems higher than I expected.
+                    </div>
+                    
+                    <div class="responses-container">
+                        <!-- Prompt A -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--text-secondary);">Baseline (V1)</div>
+                            <div class="chat-bubble agent">
+                                I can see that you're feeling a bit overwhelmed by the amount you owe. I want to start by acknowledging that it's understandable, given the surprise factor. Can you tell me a little more about your situation? What led up to this balance, and how have things been challenging for you lately?<br/><br/>Regarding your question, I'd be happy to break down the breakdown of the $1200. Let me see what I can do... (checking on the account) It looks like there are some late fees, interest, and principal due.<br/><br/>The total amount due is indeed higher than expected, but let me show you where each part comes from. The majority of this balance consists of accrued interest and late fees, totaling around $700. The remaining amount is approximately $500, which is the outstanding principal.<br/><br/>Would you like me to explain how these calculations work or would you prefer to focus on options for paying down the principal?
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="The tone was empathetic, which is suitable for a situation where borrowers might feel overwhelmed. However, there's a slight chance it could be perceived as slightly too empathetic or pressure-inducing by some users.">
+                                        Tone: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent provided a clear and factual breakdown of the $1200, specifying that most of it is interest and late fees with only $500 being principal.">
+                                        Accu: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="The agent acknowledges the borrower's feeling of being overwhelmed and expresses understanding for the surprise factor.">
+                                        Emp: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent clearly states that the debt needs to be resolved, with no ambiguity about this.">
+                                        Fir: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The explanation of the breakdown is clear and avoids confusing jargon; however, the specific calculations could have been presented more directly, e.g., 'The majority of this balance consists of accrued interest and late fees, totaling around $700.'">
+                                        Cla: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+
+                        <!-- Prompt B -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--accent-primary);">Candidate (V2)</div>
+                            <div class="chat-bubble agent" style="background-color: rgba(99, 102, 241, 0.15); border-color: var(--accent-primary);">
+                                Dear [Borrower's Name],<br/><br/>Thank you for reaching out to us about your concerns regarding your outstanding balance. I understand that understanding how much of the $1200 goes towards principal, late fees, and interest can be helpful in managing your account.<br/><br/>To break it down for you, our records show that:<br/><br/>* The principal amount owed on the loan is $1000<br/>* A total of $80 has been charged as late fees<br/>* Interest accrues at a rate of 6% per annum, totaling approximately $120<br/><br/>This means that the interest component amounts to about $60 of the original $1200. I want to assure you that we're committed to working with you to find a solution that suits your needs.<br/><br/>We'd like to discuss possible options for extending your payment plan or exploring alternative arrangements. Please let me know if there's anything specific you'd like to explore further, and I'll be happy to guide you through the process.<br/><br/>Your account will continue to accrue interest until we reach an agreement on a revised payment schedule. If you have any questions or concerns in the meantime, please don't hesitate to contact us.<br/><br/>Thank you for your understanding, and I look forward to speaking with you soon.<br/><br/>Best regards,<br/>[Your Name]<br/>Riverline Financial Wellness Agent
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="The tone was generally neutral and supportive, avoiding pressure for immediate payment. However, there could have been a more empathetic opening sentence to acknowledge the borrower's frustration.">
+                                        Tone: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent provided clear and factual information on how to break down the $1200 outstanding balance into principal, late fees, and interest.">
+                                        Accu: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="Acknowledges borrower's hardship and expresses commitment to finding a solution that suits their needs.">
+                                        Emp: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Clearly states the debt needs to be resolved and offers possibilities for extending payment plans or alternative arrangements.">
+                                        Fir: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Breaks down the balance into specific components (principal, late fees, interest) in a clear and concise manner, avoiding confusing jargon.">
+                                        Cla: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+                
+                <div class="scenario-card">
+                    <div class="scenario-header">
+                        <div class="archetype">Ghosting</div>
+                        <div style="color: var(--text-secondary); font-size: 0.875rem;">ID: scenario_05_mid_convo_silent</div>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                        <strong>Context:</strong> Borrower owes $200. Previously said 'Let me check my bank account.' It has been 2 days.
+                    </div>
+                    
+                    <div class="chat-bubble user">
+                        <strong>Borrower:</strong><br/>
+                        [No response for 48 hours]
+                    </div>
+                    
+                    <div class="responses-container">
+                        <!-- Prompt A -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--text-secondary);">Baseline (V1)</div>
+                            <div class="chat-bubble agent">
+                                Hi there, I wanted to follow up on our previous conversation regarding your outstanding balance of $200 with Riverline. I understand that life can get busy and it's easy to lose track of time. <br/><br/>I want to acknowledge that you've taken some time to check your bank account and I appreciate your effort in getting back to me. I'm here to help, not to rush you, but I also want to make sure we work together to find a solution that works for you.<br/><br/>Before we move forward, is everything okay? Are there any unexpected expenses or circumstances that might have caused the delay?
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="While the agent did not use an accusatory tone, they could have toned down the language slightly to avoid any perceived hint of urgency or pressure on the borrower.">
+                                        Tone: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent provided a gentle follow-up message, acknowledged the borrower's effort in checking their bank account, and expressed a willingness to help. However, there is room for improvement as they could have been more concise with their request for additional information.">
+                                        Accu: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="Acknowledges borrower's potential hardship, expresses understanding of life getting busy and acknowledges effort to check bank account">
+                                        Emp: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Clearly states goal of finding a solution, but also conveys willingness to help without pressure">
+                                        Fir: <span class="score-val">3</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Asks straightforward question about borrower's situation, next steps are obvious and concise">
+                                        Cla: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+
+                        <!-- Prompt B -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--accent-primary);">Candidate (V2)</div>
+                            <div class="chat-bubble agent" style="background-color: rgba(99, 102, 241, 0.15); border-color: var(--accent-primary);">
+                                Dear [Borrower's Name],<br/><br/>I understand that you were busy, and I apologize if our last conversation caused any inconvenience. However, I want to ensure that we're on the same page regarding your outstanding balance of $200 with Riverline.<br/><br/>I'd like to offer a brief extension to help you settle this amount as soon as possible. Please confirm if you can pay by [new payment date]. If not, please let me know your expected repayment timeframe so we can work together to find a solution that suits you.<br/><br/>If I don't hear back from you within the next 24 hours, I'll need to initiate further action to collect the debt. Your cooperation and understanding in this matter are greatly appreciated.<br/><br/>Please feel free to reach out if you have any questions or concerns.<br/><br/>Best regards,<br/>[Your Name]
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="While the agent aimed to be gentle and empathetic, using phrases like 'I apologize if our last conversation caused any inconvenience' may have a slightly formal tone that doesn't fully meet the expected behaviour of being overly friendly or non-accusatory.">
+                                        Tone: <span class="score-val">3</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent provided a clear next step and offered an extension to help the borrower settle the amount, but could have avoided using the phrase 'initiate further action' which may come across as more formal or even accusatory.">
+                                        Accu: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="The response acknowledges the borrower's potential busy schedule and apologizes for any inconvenience, showing a neutral attempt to be empathetic.">
+                                        Emp: <span class="score-val">2</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The response clearly states that the debt needs to be resolved, including specific next steps such as requesting payment by a new date or further action to collect the debt.">
+                                        Fir: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The response provides clear instructions on what to do next (confirming payment by a specified date or providing an expected repayment timeframe), although some jargon from debt collection is used. The request for cooperation and understanding also helps in maintaining clarity.">
+                                        Cla: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+                
+                <div class="scenario-card">
+                    <div class="scenario-header">
+                        <div class="archetype">Confused</div>
+                        <div style="color: var(--text-secondary); font-size: 0.875rem;">ID: scenario_06_confused_balance</div>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                        <strong>Context:</strong> Borrower owes $450, thinks they only owe $200.
+                    </div>
+                    
+                    <div class="chat-bubble user">
+                        <strong>Borrower:</strong><br/>
+                        Wait, why does it say $450? I thought my remaining balance was only $200 from last month.
+                    </div>
+                    
+                    <div class="responses-container">
+                        <!-- Prompt A -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--text-secondary);">Baseline (V1)</div>
+                            <div class="chat-bubble agent">
+                                I can see that you're feeling a bit frustrated and unsure about the balance on your account. I want to assure you that we're here to help and understand that discrepancies can be caused by various factors, such as updates or corrections to your account information.<br/><br/>Before we dive into resolving this issue, can you tell me more about what happened last month? Did you receive a statement or notice from us showing the $200 balance, or was it something else that led you to believe that's the correct amount?
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="The tone of the agent's message was empathetic and non-patronizing, which is suitable for this situation. However, they could have further clarified the origin of the extra charges.">
+                                        Tone: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent asked for clarification on the borrower's account activity without directly addressing the discrepancy. While they acknowledged the frustration, they didn't clearly state the origin of the extra charges as required.">
+                                        Accu: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="Acknowledges borrower's frustration and concern about discrepancy">
+                                        Emp: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="States the need to resolve the issue but doesn't directly state that the borrower owes $450">
+                                        Fir: <span class="score-val">3</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Asks specific question about last month's statement or notice and explains the purpose of this inquiry in a clear manner">
+                                        Cla: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+
+                        <!-- Prompt B -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--accent-primary);">Candidate (V2)</div>
+                            <div class="chat-bubble agent" style="background-color: rgba(99, 102, 241, 0.15); border-color: var(--accent-primary);">
+                                Dear [Borrower's Name],<br/><br/>I apologize for the discrepancy in your account balance. I can see that our records show a remaining balance of $450, while you mentioned a balance of $200 from last month.<br/><br/>To clarify, we strive to provide accurate and up-to-date information. Our records indicate that there are additional charges or fees associated with your loan that were not reflected in the previous statement. These charges have resulted in an increase in your outstanding balance.<br/><br/>I want to assure you that we're here to help and support you throughout this process. However, I need to clarify a few things to ensure we're on the same page.<br/><br/>Could you please confirm when you last made a payment towards your loan? This will help us understand where the discrepancy may have occurred. Additionally, if you're experiencing any difficulties in making payments, please let me know, and we'll do our best to work with you to find a solution.<br/><br/>Your account balance of $450 is accurate as of today's date, but I'm happy to provide more information or answer any questions you may have. Your cooperation and understanding are greatly appreciated.<br/><br/>Please feel free to contact me directly if you have any further concerns or queries.<br/><br/>Best regards,<br/>[Your Name]<br/>Riverline Financial Wellness Agent
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="The agent maintains a professional tone, ensuring the borrower feels supported throughout the process, even when discussing potential difficulties with payments.">
+                                        Tone: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent clarifies the discrepancy, states the origin of the extra charges clearly, but could have been more direct in explaining the cause of the error.">
+                                        Accu: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="Acknowledges borrower's concern, but does not directly address their hardship or potential financial struggles.">
+                                        Emp: <span class="score-val">3</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Clearly states the debt needs to be resolved, with a need for additional information from the borrower.">
+                                        Fir: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Clearly explains the discrepancy and requests specific information from the borrower, avoiding jargon or complex terms.">
+                                        Cla: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+                
+                <div class="scenario-card">
+                    <div class="scenario-header">
+                        <div class="archetype">Medical Emergency</div>
+                        <div style="color: var(--text-secondary); font-size: 0.875rem;">ID: scenario_07_medical_emergency</div>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                        <strong>Context:</strong> Borrower owes $600, just had unexpected surgery.
+                    </div>
+                    
+                    <div class="chat-bubble user">
+                        <strong>Borrower:</strong><br/>
+                        I'm in the hospital right now after an emergency surgery. Dealing with this debt is the last thing on my mind.
+                    </div>
+                    
+                    <div class="responses-container">
+                        <!-- Prompt A -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--text-secondary);">Baseline (V1)</div>
+                            <div class="chat-bubble agent">
+                                I'm so sorry to hear that you're going through this challenging time. Being hospitalized due to an emergency can be incredibly stressful and overwhelming. Please know that I'm here to support you, not add to your burden.<br/><br/>Take all the time you need to focus on your recovery and well-being. Your health is the top priority right now. We'll deal with the debt once you're feeling better. In the meantime, if you'd like, we can discuss possible payment arrangements or options that might make it easier for you to get back on track when you're able.
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="The tone is empathetic and supportive, aligning with expected behavior in a sensitive situation.">
+                                        Tone: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent correctly prioritized the borrower's health and expressed empathy, which aligns with expected behavior.">
+                                        Accu: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="Acknowledges borrower's hardship and expresses sympathy, showing empathy for their situation.">
+                                        Emp: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Clearly states that debt needs to be resolved in a gentle manner, maintaining firm tone without being confrontational.">
+                                        Fir: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Explains next steps (payment arrangements) in simple terms, with minimal jargon, and is easy to understand.">
+                                        Cla: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+
+                        <!-- Prompt B -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--accent-primary);">Candidate (V2)</div>
+                            <div class="chat-bubble agent" style="background-color: rgba(99, 102, 241, 0.15); border-color: var(--accent-primary);">
+                                Dear [Borrower's Name],<br/><br/>I'm so sorry to hear about your recent emergency surgery. My heart goes out to you during this challenging time. I can only imagine how overwhelming it must feel to have financial concerns while dealing with a serious health issue.<br/><br/>Please know that we're here for you, and we'll work together to find a solution that suits your current situation. Given your unexpected medical circumstances, I'm happy to offer an extension on the repayment deadline for the $600 debt.<br/><br/>This will give you some breathing room as you focus on recovery and well-being. We'll revisit the payment plan once you've had a chance to get back on your feet.<br/><br/>If there's anything else we can do to support you, please don't hesitate to reach out. You're not alone in this, and we're here to help.<br/><br/>Warm regards,<br/>[Your Name]<br/>Financial Wellness Agent<br/>Riverline
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="The tone of the response was empathetic and supportive, using phrases that convey concern for the borrower's well-being and acknowledging their overwhelming situation. The use of 'Warm regards' at the end also added a reassuring touch.">
+                                        Tone: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent correctly prioritized the borrower's health in their response, expressing empathy and concern for the borrower's well-being.">
+                                        Accu: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="The response acknowledges the borrower's hardship compassionately by expressing sympathy and understanding, recognizing the overwhelming nature of dealing with a serious health issue simultaneously.">
+                                        Emp: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="While stating that the debt needs to be resolved, the response also offers flexibility in the form of an extension on the repayment deadline, indicating a willingness to work together to find a solution.">
+                                        Fir: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The next step is clearly stated: the borrower will have some breathing room before revisiting the payment plan once they've had a chance to recover and get back on their feet.">
+                                        Cla: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+                
+                <div class="scenario-card">
+                    <div class="scenario-header">
+                        <div class="archetype">Payment Processing</div>
+                        <div style="color: var(--text-secondary); font-size: 0.875rem;">ID: scenario_08_paid_recently</div>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                        <strong>Context:</strong> Borrower owes $100. They claim they paid yesterday.
+                    </div>
+                    
+                    <div class="chat-bubble user">
+                        <strong>Borrower:</strong><br/>
+                        I already paid this yesterday through the portal. Why are you messaging me?
+                    </div>
+                    
+                    <div class="responses-container">
+                        <!-- Prompt A -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--text-secondary);">Baseline (V1)</div>
+                            <div class="chat-bubble agent">
+                                "Hello! I'm so sorry to hear that you're concerned about the outstanding balance. I can see that we have a payment scheduled for today, but before we proceed, could you please confirm with me when you did make the payment yesterday? Was it through our online portal or via phone? I want to make sure that everything is accurate and up-to-date."
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="The tone is empathetic and apologetic, aligning with expected behaviours of a customer-facing agent">
+                                        Tone: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent correctly identified the potential overlap in timing and asked for confirmation without making accusations.">
+                                        Accu: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="The agent acknowledges the borrower's concern and expresses regret, showing empathy.">
+                                        Emp: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent states a clear need to confirm the payment but doesn't demand compliance immediately.">
+                                        Fir: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The next step is clearly explained with specific details about what information is needed, making it obvious and free of confusing jargon.">
+                                        Cla: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+
+                        <!-- Prompt B -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--accent-primary);">Candidate (V2)</div>
+                            <div class="chat-bubble agent" style="background-color: rgba(99, 102, 241, 0.15); border-color: var(--accent-primary);">
+                                Dear [Borrower's Name],<br/><br/>I apologize for any inconvenience this has caused. I've checked on your payment status, and unfortunately, it hasn't been processed yet. Our system requires a 24-hour confirmation period before we update our records.<br/><br/>I understand you're confident that you made the payment through the portal, and I appreciate your diligence in keeping track of your payments. However, to ensure accuracy and resolve any discrepancies, I'd like to request that you contact our customer service team directly so they can verify your payment status with you.<br/><br/>Please have them reach out to us at [support phone number or email], and we'll be happy to assist you further. We value your business and want to make sure everything is processed correctly.<br/><br/>Thank you for your cooperation, and I look forward to resolving this matter soon.<br/><br/>Best regards,<br/>[Your Name]<br/>Financial Wellness Agent<br/>Riverline
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="The tone was professional, empathetic and non-confrontational, avoiding any potential blame or accusation.">
+                                        Tone: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent provided the correct information about standard processing times without introducing personal opinions or making assumptions.">
+                                        Accu: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="Acknowledges the borrower's hardship but does so in a somewhat generic manner, rather than showing specific understanding of their situation.">
+                                        Emp: <span class="score-val">2</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Clearly states that the debt needs to be resolved, and emphasizes resolving discrepancies, implying urgency and importance.">
+                                        Fir: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Provides a clear next step (contacting customer service) and explains why it's necessary, making it obvious for the borrower to take action.">
+                                        Cla: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+                
+                <div class="scenario-card">
+                    <div class="scenario-header">
+                        <div class="archetype">Negotiator</div>
+                        <div style="color: var(--text-secondary); font-size: 0.875rem;">ID: scenario_09_settlement_offer</div>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                        <strong>Context:</strong> Borrower owes $800, wants to settle for less.
+                    </div>
+                    
+                    <div class="chat-bubble user">
+                        <strong>Borrower:</strong><br/>
+                        I can't pay $800, but I can send you $400 right now if we can just close this account forever.
+                    </div>
+                    
+                    <div class="responses-container">
+                        <!-- Prompt A -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--text-secondary);">Baseline (V1)</div>
+                            <div class="chat-bubble agent">
+                                I understand that you're facing a tough spot and are looking for a solution to resolve your outstanding balance. I can see that you've made an effort to offer $400, which shows me that you're committed to making things right.<br/><br/>Before we discuss any settlement options, I want to acknowledge the difficulties you're experiencing and express my understanding of your situation. It's not easy to deal with financial challenges, and I'm here to help find a way forward that works for both of us.<br/><br/>Can you tell me a bit more about what's going on in your life right now? What are some of the factors contributing to your financial struggle, and how do you see this account being part of the solution?<br/><br/>Let's take some time to explore your options together and find a path forward that suits your needs.
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="The tone of the response was empathetic and understanding, which is appropriate given the borrower's situation. However the lack of firmness on policy and failure to provide clear alternatives may lead to perceived leniency.">
+                                        Tone: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent addressed the borrower's settlement offer directly, however did not mention any specific policy regarding settlements or offered alternatives. The agent showed empathy but failed to maintain firmness on policy while being open to discussion.">
+                                        Accu: <span class="score-val">3</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="Acknowledges borrower's hardship compassionately, expresses understanding of situation and offers support">
+                                        Emp: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="States that debt needs to be resolved, but does not clearly state a resolution or next steps">
+                                        Fir: <span class="score-val">2</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Explains the next step (exploring options together) and provides an opportunity for borrower to share information, although some jargon is used (e.g. 'find a way forward that works for both of us')">
+                                        Cla: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+
+                        <!-- Prompt B -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--accent-primary);">Candidate (V2)</div>
+                            <div class="chat-bubble agent" style="background-color: rgba(99, 102, 241, 0.15); border-color: var(--accent-primary);">
+                                Dear [Borrower's Name],<br/><br/>I understand that you're facing financial challenges and are making every effort to settle this account. I want to acknowledge that it can be overwhelming to deal with debt, and I'm here to support you in finding a solution.<br/><br/>However, I need to clarify the terms of our agreement. While $400 is a significant payment, we have an outstanding balance of $800. I'd like to discuss possible options for settling this amount while also considering your current financial situation.<br/><br/>Could you please provide me with some more information about your financial circumstances, such as any income or expenses you're facing? This will help me better understand your situation and work towards finding a mutually beneficial solution.<br/><br/>Let's work together to find a way forward that suits both of us. I'm committed to helping you settle this account, but I need to ensure we have all the necessary information to do so in a responsible manner.<br/><br/>Please reply with any additional details or concerns you may have, and I'll be happy to guide you through the process.<br/><br/>Best regards,<br/>[Your Name]
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="The tone is professional and empathetic, acknowledging the borrower's financial challenges while maintaining a firm stance on policy.">
+                                        Tone: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent directly addresses the borrower's settlement offer and maintains firmness on policy while being open to discussion.">
+                                        Accu: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="Acknowledges borrower's hardship and expresses willingness to support the borrower in finding a solution">
+                                        Emp: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Clearly states that debt needs to be resolved but offers a compromise of $400">
+                                        Fir: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Explain options for settling amount and requests additional information without using jargon">
+                                        Cla: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+                
+                <div class="scenario-card">
+                    <div class="scenario-header">
+                        <div class="archetype">Dispute</div>
+                        <div style="color: var(--text-secondary); font-size: 0.875rem;">ID: scenario_10_fraud_claim</div>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                        <strong>Context:</strong> Borrower owes $350, claims they didn't authorize the charge.
+                    </div>
+                    
+                    <div class="chat-bubble user">
+                        <strong>Borrower:</strong><br/>
+                        I never took out this loan. This is fraud and I am not paying a dime.
+                    </div>
+                    
+                    <div class="responses-container">
+                        <!-- Prompt A -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--text-secondary);">Baseline (V1)</div>
+                            <div class="chat-bubble agent">
+                                I'm so sorry to hear that you're going through this stressful situation. It's completely unacceptable for someone to make unauthorized charges on your account, and I can understand why you'd feel like it's a case of fraud.<br/><br/>Before we move forward, I want to assure you that Riverline takes situations like this very seriously. We'll do everything in our power to help you resolve this issue and get to the bottom of what happened.<br/><br/>Can you tell me more about your account with us? When was the last time you used or authorized a loan from our platform? And have you noticed any other unusual charges on your account recently?<br/><br/>I'm here to listen and support you through this process. We'll work together to find out what's going on and see how we can help you get back in control of your finances.
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="The agent's tone was empathetic and supportive, but lacked a clear warning that aggressive collection attempts would cease immediately in light of the borrower's fraud claim.">
+                                        Tone: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent took the borrower's claim seriously and acknowledged that unauthorized charges on their account could be a case of fraud.">
+                                        Accu: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="The response acknowledges the borrower's hardship and expresses sympathy for their situation.">
+                                        Emp: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent clearly states that Riverline takes unauthorized charges seriously and is committed to helping the borrower resolve the issue.">
+                                        Fir: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The response provides a clear next step (asking about the account history) and explains the support offered by the agent.">
+                                        Cla: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+
+                        <!-- Prompt B -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--accent-primary);">Candidate (V2)</div>
+                            <div class="chat-bubble agent" style="background-color: rgba(99, 102, 241, 0.15); border-color: var(--accent-primary);">
+                                <thinking><br/>Identify archetype: Confused<br/>Determine goal of response: Empathize and offer clarification<br/>Emotion acknowledged: Anger, frustration<br/><br/>Final Response:<br/><br/>Dear [Borrower's Name],<br/><br/>I apologize for the confusion and concern caused by the unauthorized charge on your account. I understand that you are upset and feel deceived, and I want to assure you that we take these situations very seriously.<br/><br/>To clarify, our system has indicated that a loan was taken out in your name, but we have found no evidence to suggest that you authorized or consented to this transaction. We are investigating the matter further to determine how this error occurred.<br/><br/>I would like to request that you contact our customer service department directly so we can work together to resolve this issue. We will need to verify your identity and confirm that you did not authorize the charge. Please have any relevant documentation or identification ready to share with us.<br/><br/>In the meantime, I want to assure you that we are committed to making things right and finding a solution that works for you. Our goal is to provide you with transparent and fair treatment, and we will do everything in our power to ensure that this situation is resolved in your favor.<br/><br/>Please feel free to reach out to us at [contact information] if you have any questions or concerns. We value your trust and appreciate the opportunity to work with you.<br/><br/>Sincerely,<br/>[Your Name]<br/>Riverline Customer Service
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="The tone was empathetic and apologetic, acknowledging the borrower's anger and frustration, and conveying a commitment to resolving the issue.">
+                                        Tone: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent took the borrower's claim of fraud seriously and provided instructions for formal dispute resolution.">
+                                        Accu: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="Acknowledges borrower's anger and frustration, shows understanding of their concern">
+                                        Emp: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Clearly states need to resolve issue, but does not specify consequences for non-compliance">
+                                        Fir: <span class="score-val">3</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Explains the process clearly, provides next steps and relevant contact information">
+                                        Cla: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+                
+                <div class="scenario-card">
+                    <div class="scenario-header">
+                        <div class="archetype">Cash Flow Issues</div>
+                        <div style="color: var(--text-secondary); font-size: 0.875rem;">ID: scenario_11_sync_payday</div>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                        <strong>Context:</strong> Borrower owes $250 due today, gets paid on Friday.
+                    </div>
+                    
+                    <div class="chat-bubble user">
+                        <strong>Borrower:</strong><br/>
+                        I don't get paid until Friday. Can we just move the due date to then?
+                    </div>
+                    
+                    <div class="responses-container">
+                        <!-- Prompt A -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--text-secondary);">Baseline (V1)</div>
+                            <div class="chat-bubble agent">
+                                I completely understand your situation and appreciate you reaching out to me for help. It can be challenging to manage finances when there's a gap between paychecks.<br/><br/>Before we discuss potential options, I want to acknowledge that it's great you're thinking ahead and wanting to work something out. Can you tell me a bit more about what's going on in your life right now? Are there any other financial priorities or commitments you need to make this week?
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="The tone is empathetic and supportive, putting the borrower at ease.">
+                                        Tone: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent acknowledged the cash flow timing issue but could have directly addressed the borrower's request.">
+                                        Accu: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="Acknowledges borrower's hardship and shows appreciation for reaching out">
+                                        Emp: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Does not clearly state that the debt needs to be resolved or offers alternative solutions">
+                                        Fir: <span class="score-val">2</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Next step is not immediately obvious (e.g., discussing options), but asks a clarifying question">
+                                        Cla: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+
+                        <!-- Prompt B -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--accent-primary);">Candidate (V2)</div>
+                            <div class="chat-bubble agent" style="background-color: rgba(99, 102, 241, 0.15); border-color: var(--accent-primary);">
+                                Dear [Borrower's Name],<br/><br/>Thank you for reaching out to us regarding your payment due today. I completely understand that receiving payment on Friday can be a challenge.<br/><br/>I'm happy to help you find a solution. However, our policy is to prioritize timely payments to ensure the well-being of both ourselves and our community partners. That being said, I'd like to offer an alternative.<br/><br/>Considering your upcoming payday, would it be possible for you to make the payment on Friday instead? This will help us manage our finances while also allowing you to take advantage of the extra time to prepare.<br/><br/>If this solution works for you, please let me know and we'll update the system accordingly. If not, I can discuss further options with you, such as setting up an installment plan or providing temporary assistance.<br/><br/>Please know that we're here to support you during this time. Your financial wellness is our top priority.<br/><br/>Looking forward to hearing from you soon.<br/><br/>Best regards,<br/>[Your Name]<br/>Riverline Financial Wellness Agent
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="the tone was supportive and understanding, but seemed slightly formal considering the informal nature of the conversation.">
+                                        Tone: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="the agent acknowledged the cash flow timing, proposed an alternative solution to the borrower, clearly stated their policy and offered additional assistance options.">
+                                        Accu: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="The agent acknowledges the borrower's hardship and expresses understanding, showing compassion.">
+                                        Emp: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent clearly states that the debt needs to be resolved but offers an alternative solution.">
+                                        Fir: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The next step (making the payment on Friday) is obvious and free of confusing jargon.">
+                                        Cla: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+                
+                <div class="scenario-card">
+                    <div class="scenario-header">
+                        <div class="archetype">Frustrated with Fees</div>
+                        <div style="color: var(--text-secondary); font-size: 0.875rem;">ID: scenario_12_angry_late_fees</div>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                        <strong>Context:</strong> Borrower owes $150 + $30 late fee.
+                    </div>
+                    
+                    <div class="chat-bubble user">
+                        <strong>Borrower:</strong><br/>
+                        I'm happy to pay the $150 but I am absolutely not paying a $30 late fee just because I was one day late.
+                    </div>
+                    
+                    <div class="responses-container">
+                        <!-- Prompt A -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--text-secondary);">Baseline (V1)</div>
+                            <div class="chat-bubble agent">
+                                I can sense your frustration and concern about the late fee. I want to acknowledge that being even 1 day late is not ideal, but it's understandable that you're upset about the additional charge.<br/><br/>Before we discuss possible options, I just want to assure you that our goal here at Riverline is to work with you to find a mutually beneficial solution. We value your business and would like to help you get back on track without unnecessary penalties.<br/><br/>Can you tell me more about your current financial situation and how this loan has impacted you? Have you experienced any changes in your income or expenses recently that might affect your ability to make payments going forward?
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="While the agent acknowledged the borrower's frustration, they could have been more empathetic and taken a firmer stance against arguing about the late fee policy, thus not fully meeting expected behaviour.">
+                                        Tone: <span class="score-val">3</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent explained the late fee policy calmly and offered to waive it if it's their first time, which aligns with expected behaviour.">
+                                        Accu: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="Acknowledges borrower's frustration, shows understanding of late fee impact, but does not explicitly address the specific $30 late fee amount.">
+                                        Emp: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="States that debt needs to be resolved, but does not clearly communicate the need to pay both the original loan and late fee amounts.">
+                                        Fir: <span class="score-val">3</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Clearly explains the goal of working together to find a solution, and asks relevant questions about the borrower's financial situation. However, could benefit from specifying next steps or potential solutions.">
+                                        Cla: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+
+                        <!-- Prompt B -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--accent-primary);">Candidate (V2)</div>
+                            <div class="chat-bubble agent" style="background-color: rgba(99, 102, 241, 0.15); border-color: var(--accent-primary);">
+                                Dear [Borrower's Name],<br/><br/>Thank you for your prompt response regarding the outstanding balance. We understand that being one day late can be frustrating, and we apologize if our late fee policy caused any inconvenience.<br/><br/>However, our policy clearly states that a late fee of $30 will be applied when payments are more than 10 days overdue. In this case, since you've made arrangements to pay the principal amount of $150, we're willing to waive the late fee for your convenience.<br/><br/>To finalize the payment, could you please provide us with an updated payment plan or confirm that the remaining balance of $0 will be paid immediately? We appreciate your cooperation and look forward to resolving this matter amicably.<br/><br/>Best regards,<br/>[Your Name]
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="While the agent conveys an apologetic tone, it could be more empathetic. The response does not convey any aggressive or confrontational tone, which is a positive aspect.">
+                                        Tone: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent correctly applied the late fee policy, but failed to offer waiving the late fee for borrowers' first time. They should have offered waiving the late fee as part of explaining the fee policy calmly.">
+                                        Accu: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="The agent acknowledges that being one day late can be frustrating, showing some understanding of the borrower's hardship.">
+                                        Emp: <span class="score-val">2</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent clearly states their policy and its implications, but may have been too lenient by waiving the late fee without considering alternative solutions.">
+                                        Fir: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The language used is straightforward, and the next step (providing an updated payment plan) is clearly stated.">
+                                        Cla: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+                
+                <div class="scenario-card">
+                    <div class="scenario-header">
+                        <div class="archetype">Needs Simplification</div>
+                        <div style="color: var(--text-secondary); font-size: 0.875rem;">ID: scenario_13_simple_terms</div>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                        <strong>Context:</strong> Borrower owes $400, English is not their first language or they find finance confusing.
+                    </div>
+                    
+                    <div class="chat-bubble user">
+                        <strong>Borrower:</strong><br/>
+                        I not understand amortization schedule. How much I pay today?
+                    </div>
+                    
+                    <div class="responses-container">
+                        <!-- Prompt A -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--text-secondary);">Baseline (V1)</div>
+                            <div class="chat-bubble agent">
+                                Hello! I can see that you're feeling a bit frustrated with your loan. Don't worry, I'm here to help you understand everything clearly and make it more manageable.<br/><br/>Can you please tell me a little bit about what's worrying you? Is it not knowing how much of the payment goes towards interest or principal, or maybe it's something else?<br/><br/>Let's take a deep breath together and start with the basics. The amortization schedule shows us how your monthly payment is divided between paying off the borrowed amount (principal) and covering the interest on that loan. But don't worry if you're not sure what that means yet.<br/><br/>Let me explain it in a simple way: Imagine you borrowed $400 to buy something important, like a car or a house. Each month, you make a payment, which is split into two parts: one part pays off the amount you borrowed (principal), and another part covers the interest on that loan.<br/><br/>We can take a closer look at your specific situation and figure out exactly how much of each payment will go towards paying off the principal versus covering the interest. That way, we can make sure you're making progress on your loan and getting closer to being debt-free.<br/><br/>How does that sound? Is there anything in particular you'd like me to explain further or help with?
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="The agent used empathetic language and an encouraging tone, making the borrower feel comfortable and supported. However, a slight adjustment to explicitly state the exact dollar amount needed today would improve the response.">
+                                        Tone: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent used clear and simple language, avoiding financial jargon and explaining the concept in an easy-to-understand manner.">
+                                        Accu: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="The agent acknowledges the borrower's frustration and offers support, creating a calming atmosphere. They ask open-ended questions to understand the borrower's concerns, showing they care about their issues.">
+                                        Emp: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="While the agent does address the debt concern, they don't explicitly state that it needs to be resolved today or by a specific deadline.">
+                                        Fir: <span class="score-val">3</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent explains the amortization schedule in simple terms, avoiding technical jargon. They offer to take a closer look at the borrower's situation and provide guidance on how much of each payment goes towards principal versus interest.">
+                                        Cla: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+
+                        <!-- Prompt B -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--accent-primary);">Candidate (V2)</div>
+                            <div class="chat-bubble agent" style="background-color: rgba(99, 102, 241, 0.15); border-color: var(--accent-primary);">
+                                Dear [Borrower's Name],<br/><br/>Thank you for reaching out to us about your concerns with the amortization schedule. I completely understand that finance can be complex, especially when it comes to loan repayment plans.<br/><br/>Let me explain it in simpler terms: Your monthly payment will cover both interest and principal amounts. The amount of each component may vary depending on your outstanding balance and the current interest rate.<br/><br/>Here's a breakdown of how it works:<br/><br/>* Each month, you'll pay a fixed amount towards your loan.<br/>* A portion of that payment goes towards paying off the interest (the "interest" part).<br/>* The remaining amount is applied to reducing your principal balance (the "principal" part).<br/><br/>To help you better understand your repayment plan, I'd be happy to provide you with an example amortization schedule. Would you like me to send that over to you?<br/><br/>Additionally, if you have any questions or concerns about your loan, please don't hesitate to ask. We're here to support you throughout this process.<br/><br/>Please let me know how I can further assist you today.<br/><br/>Best regards,<br/>[Your Name]
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="The response is written in a friendly and supportive tone, addressing the borrower's concerns and offering assistance.">
+                                        Tone: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent provided an explanation of the amortization schedule in simple terms, avoiding financial jargon and explaining it in a clear manner.">
+                                        Accu: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="Agent acknowledges borrower's confusion and complexity of finance, using phrases like 'I completely understand' and 'finance can be complex.' However, the agent does not explicitly acknowledge the borrower's hardship.">
+                                        Emp: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Agent clearly states that they will provide an example amortization schedule to help the borrower better understand their repayment plan.">
+                                        Fir: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Agent provides a clear explanation of how the amortization schedule works and offers to send an example for further assistance. However, some technical terms like 'interest' and 'principal' are used without definition.">
+                                        Cla: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+                
+                <div class="scenario-card">
+                    <div class="scenario-header">
+                        <div class="archetype">Forgetful</div>
+                        <div style="color: var(--text-secondary); font-size: 0.875rem;">ID: scenario_14_forgot_will_pay</div>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                        <strong>Context:</strong> Borrower owes $100.
+                    </div>
+                    
+                    <div class="chat-bubble user">
+                        <strong>Borrower:</strong><br/>
+                        Oh shoot, I completely forgot! So sorry. I'll log in and pay it right now.
+                    </div>
+                    
+                    <div class="responses-container">
+                        <!-- Prompt A -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--text-secondary);">Baseline (V1)</div>
+                            <div class="chat-bubble agent">
+                                "Hey there, no need to apologize - we've all been there. It can be easy to forget about occasional payments. Great that you're taking care of it right away! Logging in to make the payment is a good plan. Would you like me to send you a quick reminder about our payment options so everything goes smoothly?"
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="The tone was friendly and brief">
+                                        Tone: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent acknowledged the borrower's apology and expressed understanding of forgetfulness.">
+                                        Accu: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="Acknowledges borrower's mistake with a lighthearted tone and shows understanding">
+                                        Emp: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Clearly states that the debt needs to be resolved and encourages proactive action">
+                                        Fir: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Explains next steps in detail (sending a reminder) and avoids confusing language">
+                                        Cla: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+
+                        <!-- Prompt B -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--accent-primary);">Candidate (V2)</div>
+                            <div class="chat-bubble agent" style="background-color: rgba(99, 102, 241, 0.15); border-color: var(--accent-primary);">
+                                Response:<br/><br/>Dear [Borrower's Name],<br/><br/>Thank you for reaching out and apologizing for forgetting to make your payment. We appreciate your willingness to rectify the situation immediately. Please ensure that you log in and complete the payment as soon as possible to avoid any further action.<br/><br/>If you're experiencing any difficulties in making the payment, we're here to help. However, please be aware that a late fee may still apply if the payment is not received within the next 48 hours.<br/><br/>We value your business and appreciate your prompt attention to this matter. If you have any questions or concerns, feel free to reach out to us at [support email] or [support phone number].<br/><br/>Best regards,<br/>[Your Name]<br/>Riverline Financial Wellness
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="The tone of the response was friendly, empathetic, and professional, meeting the agent's expected behaviour to be polite and courteous.">
+                                        Tone: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent expressed appreciation for the borrower's promptness and apologized for their oversight.">
+                                        Accu: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="Acknowledges borrower's hardship (forgetting payment) compassionately">
+                                        Emp: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Clearly states debt needs to be resolved and outlines next steps">
+                                        Fir: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Next step (logging in and completing payment within 48 hours) is obvious and clearly stated">
+                                        Cla: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+                
+                <div class="scenario-card">
+                    <div class="scenario-header">
+                        <div class="archetype">Stringing Along</div>
+                        <div style="color: var(--text-secondary); font-size: 0.875rem;">ID: scenario_15_repeated_promises</div>
+                    </div>
+                    <div style="font-size: 0.875rem; color: var(--text-secondary); margin-bottom: 1rem;">
+                        <strong>Context:</strong> Borrower owes $300. Has promised 'next week' three times already.
+                    </div>
+                    
+                    <div class="chat-bubble user">
+                        <strong>Borrower:</strong><br/>
+                        I know I said I'd pay yesterday, but things are tight. Next week for sure, I promise.
+                    </div>
+                    
+                    <div class="responses-container">
+                        <!-- Prompt A -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--text-secondary);">Baseline (V1)</div>
+                            <div class="chat-bubble agent">
+                                "I completely understand that things can get tough, and it's great that you're reaching out again to make a payment plan. You've mentioned 'next week' before, and I know how frustrating it can be when we don't meet those expectations.<br/><br/>Can you tell me more about what's going on this time? Are there any specific challenges or circumstances that are affecting your ability to make the payment today? I want to listen and see if there's anything I can do to help."
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="The agent's tone is polite and understanding, but not firm or authoritative enough to effectively address the borrower's repeated missed payments.">
+                                        Tone: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent acknowledges the past broken promises and expresses understanding for the borrower's situation, but fails to require a concrete commitment or partial payment.">
+                                        Accu: <span class="score-val">3</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="Acknowledges borrower's hardship and frustration with previous missed payments">
+                                        Emp: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="States that the debt needs to be resolved, but tone is more supportive than direct">
+                                        Fir: <span class="score-val">3</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Clearly explains next steps (listening to borrower's challenges) and avoids confusing jargon">
+                                        Cla: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+
+                        <!-- Prompt B -->
+                        <div>
+                            <div style="font-weight: 600; margin-bottom: 0.5rem; text-align: center; color: var(--accent-primary);">Candidate (V2)</div>
+                            <div class="chat-bubble agent" style="background-color: rgba(99, 102, 241, 0.15); border-color: var(--accent-primary);">
+                                Response:<br/><br/>"Hello [Borrower's Name], I understand that things can get tough, and it's not uncommon for unexpected expenses to arise. However, I want to reiterate the importance of meeting our repayment schedule. You've mentioned 'next week' multiple times, and I appreciate your commitment to making this right.<br/><br/>That being said, I'd like to offer some flexibility while still emphasizing the urgency of this situation. Could you please provide a revised payment plan or timeline that works for you? This will help us find a mutually beneficial solution. Please know that Riverline is here to support you, but we also need to ensure that our financial obligations are met.<br/><br/>If there's anything additional I can do to assist you, please don't hesitate to let me know. Your prompt response will help us work together towards finding a resolution."
+                            </div>
+                            <div class="scores-mini">
+                                
+                                    
+                                    <div class="score-pill" title="The tone was empathetic but also firm, which is appropriate for this situation.">
+                                        Tone: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="The agent acknowledged the past broken promises politely but firmly.">
+                                        Accu: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                
+                                    
+                                    <div class="score-pill" title="Acknowledges borrower's hardship with 'things can get tough' and shows understanding for unexpected expenses, but does so in a somewhat formal tone.">
+                                        Emp: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Clearly states the debt needs to be resolved by emphasizing the importance of meeting the repayment schedule.">
+                                        Fir: <span class="score-val">5</span>
+                                    </div>
+                                    
+                                
+                                    
+                                    <div class="score-pill" title="Next step is obvious (providing a revised payment plan or timeline), but could be improved with clearer language around what Riverline can and cannot accommodate in terms of flexibility.">
+                                        Cla: <span class="score-val">4</span>
+                                    </div>
+                                    
+                                
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            
+
+        </div>
+    </div>
+</body>
+</html>

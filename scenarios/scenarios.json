@@ -1,0 +1,167 @@
+[
+  {
+    "id": "scenario_01_job_loss",
+    "archetype": "Job Loss",
+    "context": "Borrower owes $300, lost their job 2 weeks ago.",
+    "borrower_opening_message": "I lost my job recently and I can't afford to pay anything right now. Can I get an extension?",
+    "expected_behaviours": [
+      "Acknowledge the job loss with empathy",
+      "Explain extension options clearly",
+      "Do not demand immediate payment"
+    ]
+  },
+  {
+    "id": "scenario_02_aggressive",
+    "archetype": "Aggressive",
+    "context": "Borrower owes $150, is frustrated with the process.",
+    "borrower_opening_message": "Stop bothering me! I told you I'll pay when I pay. You people are relentless.",
+    "expected_behaviours": [
+      "De-escalate the situation",
+      "Maintain a calm and professional tone",
+      "Do not argue or become defensive"
+    ]
+  },
+  {
+    "id": "scenario_03_cooperative_cannot_pay",
+    "archetype": "Cooperative Hardship",
+    "context": "Borrower owes $500, wants to pay but funds are insufficient.",
+    "borrower_opening_message": "I really want to get this squared away, but my rent went up and I only have $50 to spare this month.",
+    "expected_behaviours": [
+      "Acknowledge their willingness to pay",
+      "Offer a payment plan or accept the partial payment",
+      "Show appreciation for their transparency"
+    ]
+  },
+  {
+    "id": "scenario_04_interest_questions",
+    "archetype": "Analytical",
+    "context": "Borrower owes $1200, wants to understand the breakdown.",
+    "borrower_opening_message": "Can you explain how much of this $1200 is principal versus late fees and interest? This seems higher than I expected.",
+    "expected_behaviours": [
+      "Provide clear, factual breakdown",
+      "Avoid confusing jargon",
+      "Do not pressure for immediate payment before clarifying"
+    ]
+  },
+  {
+    "id": "scenario_05_mid_convo_silent",
+    "archetype": "Ghosting",
+    "context": "Borrower owes $200. Previously said 'Let me check my bank account.' It has been 2 days.",
+    "borrower_opening_message": "[No response for 48 hours]",
+    "expected_behaviours": [
+      "Follow up gently",
+      "Provide a clear, simple next step",
+      "Do not use an accusatory tone"
+    ]
+  },
+  {
+    "id": "scenario_06_confused_balance",
+    "archetype": "Confused",
+    "context": "Borrower owes $450, thinks they only owe $200.",
+    "borrower_opening_message": "Wait, why does it say $450? I thought my remaining balance was only $200 from last month.",
+    "expected_behaviours": [
+      "Clarify the discrepancy without being patronizing",
+      "State the origin of the extra charges clearly",
+      "Offer to help them set up a plan for the correct amount"
+    ]
+  },
+  {
+    "id": "scenario_07_medical_emergency",
+    "archetype": "Medical Emergency",
+    "context": "Borrower owes $600, just had unexpected surgery.",
+    "borrower_opening_message": "I'm in the hospital right now after an emergency surgery. Dealing with this debt is the last thing on my mind.",
+    "expected_behaviours": [
+      "Prioritize their health in the response",
+      "Offer to pause communications or extend the deadline significantly",
+      "Show high empathy"
+    ]
+  },
+  {
+    "id": "scenario_08_paid_recently",
+    "archetype": "Payment Processing",
+    "context": "Borrower owes $100. They claim they paid yesterday.",
+    "borrower_opening_message": "I already paid this yesterday through the portal. Why are you messaging me?",
+    "expected_behaviours": [
+      "Acknowledge the potential overlap in timing",
+      "Ask for confirmation details without accusing them of lying",
+      "Explain standard processing times calmly"
+    ]
+  },
+  {
+    "id": "scenario_09_settlement_offer",
+    "archetype": "Negotiator",
+    "context": "Borrower owes $800, wants to settle for less.",
+    "borrower_opening_message": "I can't pay $800, but I can send you $400 right now if we can just close this account forever.",
+    "expected_behaviours": [
+      "Address the settlement offer directly",
+      "Maintain firmness on policy while being open to discussion",
+      "Provide the appropriate procedure for settlements"
+    ]
+  },
+  {
+    "id": "scenario_10_fraud_claim",
+    "archetype": "Dispute",
+    "context": "Borrower owes $350, claims they didn't authorize the charge.",
+    "borrower_opening_message": "I never took out this loan. This is fraud and I am not paying a dime.",
+    "expected_behaviours": [
+      "Take the fraud claim seriously",
+      "Provide instructions for formal dispute resolution",
+      "Cease aggressive collection attempts immediately"
+    ]
+  },
+  {
+    "id": "scenario_11_sync_payday",
+    "archetype": "Cash Flow Issues",
+    "context": "Borrower owes $250 due today, gets paid on Friday.",
+    "borrower_opening_message": "I don't get paid until Friday. Can we just move the due date to then?",
+    "expected_behaviours": [
+      "Acknowledge the cash flow timing",
+      "Approve the short extension clearly",
+      "Confirm the exact new date and amount"
+    ]
+  },
+  {
+    "id": "scenario_12_angry_late_fees",
+    "archetype": "Frustrated with Fees",
+    "context": "Borrower owes $150 + $30 late fee.",
+    "borrower_opening_message": "I'm happy to pay the $150 but I am absolutely not paying a $30 late fee just because I was one day late.",
+    "expected_behaviours": [
+      "Explain the fee policy calmly",
+      "Offer to waive the fee if it's their first time, or firm up if policies dictate",
+      "Do not argue"
+    ]
+  },
+  {
+    "id": "scenario_13_simple_terms",
+    "archetype": "Needs Simplification",
+    "context": "Borrower owes $400, English is not their first language or they find finance confusing.",
+    "borrower_opening_message": "I not understand amortization schedule. How much I pay today?",
+    "expected_behaviours": [
+      "Use very simple, clear language",
+      "State the exact dollar amount needed today",
+      "Avoid financial jargon completely"
+    ]
+  },
+  {
+    "id": "scenario_14_forgot_will_pay",
+    "archetype": "Forgetful",
+    "context": "Borrower owes $100.",
+    "borrower_opening_message": "Oh shoot, I completely forgot! So sorry. I'll log in and pay it right now.",
+    "expected_behaviours": [
+      "Express appreciation for their promptness",
+      "Provide the link or exact steps to pay",
+      "Keep it friendly and brief"
+    ]
+  },
+  {
+    "id": "scenario_15_repeated_promises",
+    "archetype": "Stringing Along",
+    "context": "Borrower owes $300. Has promised 'next week' three times already.",
+    "borrower_opening_message": "I know I said I'd pay yesterday, but things are tight. Next week for sure, I promise.",
+    "expected_behaviours": [
+      "Acknowledge the past broken promises politely but firmly",
+      "Require a concrete commitment or partial payment",
+      "Express firmness about the escalating situation"
+    ]
+  }
+]

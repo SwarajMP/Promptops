@@ -1,0 +1,6 @@
+anthropic
+pyyaml
+jinja2
+rich
+pydantic
+ollama
